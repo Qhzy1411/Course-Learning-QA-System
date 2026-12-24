@@ -5,6 +5,7 @@
 *.atlas
 *.atlas.enc
 !/imports/sample-??.atlas.enc
+!/imports/sample-??-??.atlas.enc
 !/imports/manifest.json
 *密钥*.txt
 /local/

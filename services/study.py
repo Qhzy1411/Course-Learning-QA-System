@@ -20,8 +20,10 @@ from .common import (
     uid,
 )
 from .practice import make
+from .learning import bp
 
 app = service("study")
+app.register_blueprint(bp)
 schema(
     "study",
     """
@@ -125,27 +127,35 @@ def grade(key):
 
 @app.get("/guide/<course>")
 def guide(course):
+    from .learning import overview
+
     student()
-    sections = call("catalog", "/outline/" + course)["docs"]
-    past = call("qa", "/history/" + course)["items"]
-    items = []
-    seen = set()
-    with db("study") as c:
-        for t in sorted(past, key=lambda x: -x["pinned"]):
-            if t["state"] != "answered" or t["stale"] or t["question"] in seen:
-                continue
-            seen.add(t["question"])
-            run = c.execute(
-                "SELECT grades FROM runs WHERE task=? AND user=? ORDER BY created DESC,rowid DESC LIMIT 1",
-                (t["id"], g.user),
-            ).fetchone()
-            t["grades"] = json.loads(run[0]) if run else []
-            items.append(t)
-    # Close the gap between reading the chapter list and receiving personal history.
-    scope = call("catalog", "/internal/check", {})["states"]
-    sections = [d for d in sections if scope.get(d["id"]) == "live"]
-    items = [t for t in items if all(scope.get(r["id"]) == "live" for r in t["refs"])]
-    return {"sections": sections, "items": items}
+    progress, items = overview(course, with_questions=True)
+    signals = [dict(kind="我的问答", text=t["question"][:230]) for t in items]
+    signals.extend(
+        dict(kind="错题", text=m["title"][:230]) for m in progress["mistakes"][:40]
+    )
+    sections = call(
+        "catalog", "/internal/outline/" + course, {"signals": signals}, timeout=15
+    )["docs"]
+    current = call("catalog", "/internal/check", {})
+    require(course in current["courses"], "课程不存在", 404)
+    live = {key for key, state in current["states"].items() if state == "live"}
+    require(
+        all(s["id"] in live for s in sections)
+        and all(r["id"] in live for t in items for r in t["refs"])
+        and all(m["doc"] in live for m in progress["mistakes"]),
+        "资料已更新，请重新打开讲义",
+        409,
+    )
+    active = {r["id"] for t in items for r in t["refs"]} | {
+        m["doc"] for m in progress["mistakes"]
+    }
+    return {
+        "sections": [s for s in sections if s["outline"] or s["id"] in active],
+        "items": items,
+        "progress": progress,
+    }
 
 
 @app.post("/feedback/<key>")
@@ -252,6 +262,7 @@ def purge():
                 (key,),
             )
             c.execute("DELETE FROM feedback WHERE doc=?", (key,))
+            c.execute("DELETE FROM work_events WHERE doc=?", (key,))
         else:
             key = field(data, "task")
             c.execute("DELETE FROM runs WHERE task=? AND user=?", (key, g.user))
@@ -260,4 +271,7 @@ def purge():
 
 
 if __name__ == "__main__":
+    from .demo import register
+
+    register(app, "study")
     run(app)

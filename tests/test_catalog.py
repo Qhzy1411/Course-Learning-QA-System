@@ -141,7 +141,11 @@ def test_solutions_are_separate_and_revocable(http):
     seed()
     seed()
     with common.db("catalog") as c:
-        assert c.execute("SELECT count(*) FROM solutions").fetchone()[0] == 7
+        counts = c.execute(
+            "SELECT d.course, count(*) FROM solutions s JOIN pages p ON s.page=p.id "
+            "JOIN docs d ON p.doc=d.id GROUP BY d.course"
+        ).fetchall()
+        assert dict(counts) == {"ds": 2, "cc": 1, "ml": 1}
         key = c.execute(
             "SELECT id FROM docs WHERE kind='公开习题' AND course='ds'"
         ).fetchone()[0]

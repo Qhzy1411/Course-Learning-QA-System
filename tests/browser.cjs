@@ -95,17 +95,307 @@ const assert = require("node:assert/strict");
       await p.fill("#login [name=course_key]", process.env.ATLAS_COURSE_KEY);
     await click("#login .primary");
     await p.waitForSelector("#ask");
+    if (process.env.ATLAS_SHOWCASE === "1") {
+      await p.waitForSelector(".home-review");
+      await shot("demo-home");
+      await btn("知识图谱");
+      await p.waitForSelector(".kg-node");
+      assert.equal(await p.locator(".kg-node").count(), 10);
+      await click('.kg-node[aria-label="虚拟化"]');
+      await click(".kg-lesson [data-do=read]");
+      await p.waitForSelector(".study-note[open]");
+      await btn("关闭");
+      await click(".nav [data-id=se]");
+      await p.waitForSelector(".nav .active[data-id=se]");
+      await btn("知识图谱");
+      await p.waitForSelector(".se-ch");
+      assert.equal(await p.locator(".se-ch").count(), 8);
+      await shot("network");
+      await click('.se-ch[data-se="6"]');
+      await p.waitForSelector(".se-coverage");
+      assert.equal(await p.locator(".se-point").count(), 52);
+      assert.equal(await p.locator("#se-g0 .se-point").count(), 4);
+      assert.equal(await p.locator("#se-g1 .se-point").count(), 6);
+      assert.equal(await p.locator(".se-coverage [marker-end]").count(), 5);
+      await shot("testing");
+      if (process.argv[3] !== "public") {
+        await click(".se-coverage [data-do=read]");
+        await p.waitForFunction(
+          () => document.querySelector("img.slide")?.naturalWidth > 950,
+        );
+        await btn("关闭");
+      }
+      await p.fill("#se-search", "判定覆盖");
+      await click("#se-results button");
+      await p.waitForSelector("#se-p1-1.se-hit");
+      await p.fill("#se-search", "需求获取");
+      await click("#se-results button");
+      await p.waitForSelector("#se-p3-0.se-hit");
+      await click('[data-se="0"]');
+      await p.setViewportSize({ width: 390, height: 844 });
+      await shot("network-mobile");
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      await click('.se-ch[data-se="6"]');
+      await shot("testing-mobile");
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      await p.setViewportSize({ width: 1440, height: 950 });
+      await btn("历史问答");
+      await p.waitForSelector("button.title[data-do=task]");
+      assert.equal(await p.locator("button.title[data-do=task]").count(), 4);
+      await click("button.title[data-do=task]");
+      await p.waitForSelector("#quiz");
+      await btn("期末讲义");
+      await p.waitForSelector("#chapters");
+      await p.getByText("已提问 2 次", { exact: true }).first().waitFor();
+      assert.equal(
+        await p.locator("[data-do=pin],[data-do=to-review]").count(),
+        0,
+      );
+      assert(!(await p.locator("#page").textContent()).includes("★ 复习要点"));
+      const chapters = await p.locator(".guide-section h3").allTextContents();
+      const expected =
+        process.argv[3] === "public" ? [] : [1, 2, 3, 3, 4, 5, 6, 7, 8];
+      const numbers = chapters
+        .map((t) => t.match(/第 (\d+) 章/)?.[1])
+        .filter(Boolean)
+        .map(Number);
+      assert.deepEqual(numbers, expected);
+      assert.equal(
+        await p.locator(".guide-section:not(:has(details))").count(),
+        0,
+      );
+      if (process.argv[3] !== "public") {
+        await p
+          .locator(".guide-section")
+          .filter({ hasText: "第 2 章" })
+          .locator(".recall")
+          .first()
+          .locator("summary")
+          .click();
+      }
+      await shot("revision");
+      await p.setViewportSize({ width: 390, height: 844 });
+      await shot("revision-mobile");
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      await p.setViewportSize({ width: 1440, height: 950 });
+      await btn("学习分析");
+      await p.waitForSelector(".metrics");
+      await shot("demo-insights");
+      await btn("退出");
+      await btn("管理员");
+      if (process.argv[3]) {
+        await p.fill(
+          "#login [name=password]",
+          process.env.ATLAS_ADMIN_PASSWORD,
+        );
+        if (process.argv[3] === "full")
+          await p.fill(
+            "#login [name=course_key]",
+            process.env.ATLAS_COURSE_KEY,
+          );
+      }
+      await click("#login .primary");
+      await btn("资料管理");
+      await p.waitForSelector(".material [data-do=focus]");
+      const focus = p
+        .locator(".material [data-do=focus]")
+        .filter({ hasText: /^划重点$/ })
+        .first();
+      const docId = await focus.getAttribute("data-id");
+      await focus.click();
+      await p.fill(
+        "#teacher-focus [name=prompt]",
+        "示例资料的复习问题是什么？",
+      );
+      await p.fill("#teacher-focus [name=summary]", "测试管理员划定的重点。");
+      await shot("teacher-focus");
+      await btn("保存重点");
+      const mark = p.locator('[data-do=focus][data-id="' + docId + '"]');
+      await mark.filter({ hasText: "划重点 · 1" }).waitFor();
+      await mark.click();
+      await p.waitForSelector("#teacher-focus");
+      assert.equal(
+        await p.inputValue("#teacher-focus [name=summary]"),
+        "测试管理员划定的重点。",
+      );
+      await btn("取消划重点");
+      await mark.filter({ hasText: /^划重点$/ }).waitFor();
+      await btn("班级分析");
+      await p.waitForSelector(".class-bars");
+      await p.getByText(/24 名学生/).waitFor();
+      assert.equal(await p.locator(".teaching-card").count(), 3);
+      await shot("demo-class");
+      await btn("实际参与");
+      await p.getByText("暂无达到展示人数的易错题").waitFor();
+      await btn("演示班级");
+      await click(".teaching-card [data-do=read]");
+      await p.waitForSelector(".options");
+      await btn("关闭");
+      await p.setViewportSize({ width: 390, height: 844 });
+      await shot("demo-class-mobile");
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      await p.setViewportSize({ width: 1440, height: 950 });
+      await btn("引用反馈");
+      await p.getByText("待处理", { exact: true }).first().waitFor();
+      assert.deepEqual(errors, []);
+      console.log(
+        "Demo student and teacher, graph, card, history, practice, feedback, live separation, desktop and mobile passed",
+      );
+      return;
+    }
     await shot("home");
+    // Created courses are isolated to this disposable test database.
+    assert.equal(await p.locator(".remove-course").count(), 0);
+    const addCourse = async (name, semester) => {
+      await btn("添加课程");
+      await p.selectOption("#add select", semester);
+      await p.fill("#add [name=name]", name);
+      await btn("添加到我的课程");
+      await p.locator("main h1").filter({ hasText: name }).waitFor();
+    };
+    await addCourse("阅读实践", "5");
+    const remove = p.getByRole("button", { name: "删除课程「阅读实践」" });
+    await remove.click();
+    await p
+      .locator("#remove-course")
+      .getByText(/大三上 · 阅读实践/)
+      .waitFor();
+    await shot("course-confirm");
+    await btn("取消");
+    assert(await remove.isVisible());
+    await click(".nav [data-id=cc]");
+    await p.waitForSelector(".nav [data-id=cc].active");
+    await remove.click();
+    await btn("确认删除");
+    await remove.waitFor({ state: "detached" });
+    assert.equal(await p.locator("main h1").textContent(), "云计算");
+    await addCourse("阅读实践", "1");
+    await p.setViewportSize({ width: 390, height: 844 });
+    await remove.click();
+    await btn("确认删除");
+    await p.getByText("这个学期还没有课程").waitFor();
+    await p.setViewportSize({ width: 1440, height: 950 });
+    await p.selectOption("#term", "5");
+    await p.waitForSelector("#ask");
+    await p.waitForSelector("#toast", { state: "hidden" });
+    console.log(
+      "Delete course: cancel, confirm, keep current, empty term passed",
+    );
+
+    const checkManagement = async () => {
+      await p.waitForSelector(".management");
+      const addMaterial = async (name, kind, content, publish = true) => {
+        await btn("上传版本");
+        await p.fill("#upload [name=title]", name);
+        await p.selectOption("#upload [name=kind]", kind);
+        await p.fill("#upload [name=source]", "教学演示");
+        await p.setInputFiles("#upload [name=file]", {
+          name: "sample.txt",
+          mimeType: "text/plain",
+          buffer: Buffer.from(content),
+        });
+        await click("#upload button");
+        await p.waitForSelector("dialog[open]", { state: "detached" });
+        const row = p
+          .locator('.management [data-kind="' + kind + '"] .material')
+          .filter({ has: p.getByRole("heading", { name, exact: true }) });
+        const preview = row.locator(".material-actions [data-do=read].outline");
+        await preview.waitFor();
+        if (publish) {
+          await preview.click();
+          await p.check("#auth");
+          await click("#publish button");
+          await p.waitForSelector("dialog[open]", { state: "detached" });
+          await preview.waitFor({ state: "detached" });
+        }
+      };
+      await addMaterial("云平台基础", "课件", "云平台按需分配计算资源。");
+      await addMaterial("云平台基础", "课件", "云平台按需分配计算和存储资源。");
+      await addMaterial("云平台基础", "作业", "请举例说明云服务的特点。");
+      await addMaterial("资源管理", "课件", "资源分配与调度。");
+      await addMaterial(
+        "资源管理",
+        "课件",
+        "资源分配与调度的基本原则。",
+        false,
+      );
+      await click(".management-toolbar [data-do=manage-kind]");
+      const section = p.locator('.management [data-kind="课件"]');
+      const material = section
+        .locator(".material")
+        .filter({ hasText: "云平台基础" });
+      await material.getByText("当前 v2").waitFor();
+      assert.equal(await section.locator("article").count(), 2);
+      assert.equal(
+        await p.locator('.management [data-kind="作业"] .material').count(),
+        1,
+      );
+      assert(await section.getByText("v2 待发布", { exact: true }).isVisible());
+      assert.equal(await p.locator(".versions:visible").count(), 0);
+      await p.waitForSelector("#toast", { state: "hidden" });
+      await shot("admin-materials");
+      await material.locator("[data-do=versions]").click();
+      assert.equal(await p.locator(".versions:visible").count(), 1);
+      assert.deepEqual(
+        await material.locator(".version-line strong").allTextContents(),
+        ["v2", "v1"],
+      );
+      await shot("admin-records");
+      await material
+        .locator(".version-line")
+        .last()
+        .getByRole("button", { name: "撤回" })
+        .click();
+      await p.locator("#confirm").getByText("云平台基础 · v1").waitFor();
+      await btn("关闭");
+      await p.setViewportSize({ width: 390, height: 844 });
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      await shot("admin-mobile");
+      await p.locator('[data-do=manage-kind][data-id="作业"]').click();
+      assert.equal(await p.locator(".management section").count(), 1);
+      await p
+        .locator('.management [data-kind="作业"]')
+        .getByText("当前 v1")
+        .waitFor();
+      await p.setViewportSize({ width: 1440, height: 950 });
+      console.log(
+        "Admin: categories, current, pending, per-file history and mobile layout passed",
+      );
+    };
     if (process.argv[3] === "public") {
       await p.selectOption("#term", "3");
       await p.waitForSelector(".nav [data-id=ds]");
       await btn("期末讲义");
-      await p.waitForSelector(".recall .study-answer");
-      assert(
-        (
-          await p.locator(".recall .study-answer").first().textContent()
-        ).startsWith("答："),
-      );
+      if (process.env.CHECK_COACH === "1") {
+        // The model check has already asked a question as this student.
+        await p
+          .locator(".guide-question")
+          .filter({ hasText: "队列" })
+          .first()
+          .waitFor();
+      } else {
+        await p.getByText("本课还没有复习内容").waitFor();
+      }
       await shot("public-guide");
       await btn("课程资料");
       await click(".filters [data-id=公开习题]");
@@ -125,6 +415,11 @@ const assert = require("node:assert/strict");
       await btn("关闭");
       await btn("退出");
       await p.waitForSelector("#login");
+      assert.deepEqual(errors, []);
+      await btn("管理员");
+      await p.fill("#login [name=password]", process.env.ATLAS_ADMIN_PASSWORD);
+      await click("#login .primary");
+      await checkManagement();
       assert.deepEqual(errors, []);
       console.log("Public seed browser flow passed");
       return;
@@ -175,18 +470,15 @@ const assert = require("node:assert/strict");
         expected,
       );
       await click(".tabs [data-id=期末讲义]");
-      await p.waitForSelector("#chapters");
-      assert.deepEqual(
-        numbers(
-          (await p.locator("#chapters option").allTextContents()).slice(1),
-        ),
-        expected,
-      );
+      await p.getByText("本课还没有复习内容").waitFor();
+      assert.equal(await p.locator(".guide-section").count(), 0);
     };
     await chapterOrder("fa", [1, 2, 3]);
     await click("[data-id=cv]");
     await p.waitForSelector(".nav .active[data-id=cv]");
     await btn("课程资料");
+    await click(".filters [data-id=课件]");
+    await p.waitForSelector(".filters .active[data-id=课件]");
     await p.waitForSelector('.item .title:text-is("傅里叶变换")');
     assert.deepEqual(await p.locator(".item .title").allTextContents(), [
       "图像基本运算",
@@ -210,14 +502,13 @@ const assert = require("node:assert/strict");
     );
     await btn("关闭");
     await p.selectOption("#term", "3");
-    await chapterOrder("ja", [1, 2, 3]);
-    await chapterOrder("cp", [1, 4]);
+    await chapterOrder("cp", [1, 3, 4]);
     await p.selectOption("#term", "5");
     await click("[data-id=se]");
     await p.waitForSelector(".nav .active[data-id=se]");
     await btn("课程资料");
     console.log(
-      "Reading order OK: FA 1–3, Java 1–3, CP 1/4; CV 3 files with original slide previews",
+      "Reading order OK: FA 1–3, CP 1/3/4; CV 3 files with original slide previews",
     );
     await btn("软件测试");
     await fullPage();
@@ -266,6 +557,67 @@ const assert = require("node:assert/strict");
     console.log(
       "Homework: 39 questions, single, judgment, written, reveal, navigation, reset and 390px layout OK",
     );
+    await click(".options label:first-child");
+    await btn("查看参考答案");
+    await p
+      .locator("#solution")
+      .getByText(/已记录 · 需巩固/)
+      .waitFor();
+    await btn("关闭");
+    await btn("学习分析");
+    await p.waitForSelector(".review-card");
+    await btn("AI 复习建议");
+    await p
+      .locator("#coach-result")
+      .getByText(/本机 AI|复习提示/)
+      .waitFor({ timeout: 30000 });
+    if (process.env.CHECK_COACH) {
+      assert.match(
+        await p.locator("#coach-result").textContent(),
+        /本机 AI[\s\S]+迁移练习/,
+      );
+    }
+    await shot("learning");
+    console.log(
+      "Coach",
+      (await p.locator("#coach-result").textContent()).slice(0, 5),
+    );
+    await btn("自愿加入");
+    await btn("退出统计");
+    await p.waitForSelector("[data-do=participate][data-id=on]");
+    await btn("期末讲义");
+    await p.waitForSelector("#chapters");
+    const wrong = p.locator(".guide-mistake").filter({ hasText: "核心要素" });
+    await wrong.locator("summary").click();
+    await wrong.getByRole("button", { name: "重新作答" }).click();
+    assert.equal(await p.inputValue("#jump-task"), "0");
+    await click(".options label:last-child");
+    await btn("查看参考答案");
+    await p
+      .locator("#solution")
+      .getByText(/已记录 · 正确/)
+      .waitFor();
+    await btn("关闭");
+    await p
+      .getByText(/1 题已订正/)
+      .first()
+      .waitFor();
+    await btn("知识图谱");
+    await click('.se-ch[data-se="6"]');
+    await p.waitForSelector(".se-coverage");
+    await shot("concepts");
+    await p.setViewportSize({ width: 390, height: 844 });
+    assert(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await p.setViewportSize({ width: 1440, height: 950 });
+    await click("#page [data-do=read]");
+    await fullPage();
+    console.log(
+      "Learning insights, consent, retry, correction, graph and source OK",
+    );
     await btn("关闭");
     await p.selectOption("#term", "3");
     await btn("课程资料");
@@ -287,6 +639,8 @@ const assert = require("node:assert/strict");
     await click("[data-do=example]");
     await click("#ask .primary");
     await p.waitForSelector("#quiz");
+    await click(".evidence summary");
+    await p.waitForSelector(".evidence [data-do=source]");
     await shot("answer");
     await click("[data-do=read]");
     await p.waitForSelector("dialog[open] .reader .focus");
@@ -301,36 +655,53 @@ const assert = require("node:assert/strict");
     await p.fill("[name=comment]", "示例反馈");
     await click("#confirm button");
     await p.waitForSelector("dialog[open]", { state: "detached" });
-    await click("[data-do=pin]");
-    await btn("取消复习标记");
-    await btn("标为复习要点");
-    await p.getByText("取消复习标记").waitFor();
+    assert.equal(await p.locator("[data-do=pin]").count(), 0);
     await p.selectOption("#quiz select", { index: 1 });
     await p.fill("[name=a2]", "示例作答");
     await click("#quiz button");
     await click("[data-do=grade]");
     await p.getByText("已同步到期末讲义").waitFor();
     await click(".tabs [data-id=期末讲义]");
-    await p.getByText("★ 复习要点").waitFor();
-    const concept = p
-      .locator("details.recall")
-      .filter({ hasText: "IaaS、PaaS 和 SaaS 有什么区别" });
-    await concept.waitFor();
-    assert(
-      (await concept.locator(".study-answer").textContent()).startsWith("答："),
-    );
-    assert.equal(await concept.locator(".study-answer p").count(), 4);
-    await concept.scrollIntoViewIfNeeded();
+    await p.waitForSelector(".guide-question");
+    await click(".guide-question summary");
+    await p.waitForSelector(".guide-question .study-answer");
     await shot("guide");
-    await concept.locator("button").click();
-    await fullPage();
     assert(
-      (await p.locator("#locations option:checked").textContent()).endsWith(
-        " 3",
-      ),
+      (
+        await p.locator(".guide-question .study-answer").first().textContent()
+      ).startsWith("答："),
     );
-    await btn("关闭");
-    console.log("Guide: cloud models, four paragraphs, link to slide 3 OK");
+    assert(!(await p.locator("#page").textContent()).includes("★ 复习要点"));
+    await btn("历史问答");
+    await p.waitForSelector('button.title[data-do="task"]');
+    // --model may already have asked the same question in this temporary session.
+    const previous = await p.locator('button.title[data-do="task"]').count();
+    await btn("学习首页");
+    await btn("收起结果");
+    await p.fill(
+      "#ask textarea",
+      "请问容器编排和操作系统的资源调度有什么联系？",
+    );
+    await click("#ask .primary");
+    await p.waitForSelector("#quiz");
+    await btn("期末讲义");
+    const grouped = p.locator(".guide-question");
+    await grouped
+      .getByText(`已提问 ${previous + 1} 次`, { exact: true })
+      .waitFor();
+    assert.equal(await grouped.count(), 1);
+    await grouped.locator("summary").click();
+    await grouped.getByText(/最近自测/).waitFor();
+    assert(!(await grouped.locator("summary").textContent()).includes("请问"));
+    await btn("历史问答");
+    await p.waitForSelector('button.title[data-do="task"]');
+    assert.equal(
+      await p.locator('button.title[data-do="task"]').count(),
+      previous + 1,
+    );
+    console.log(
+      `Guide: ${previous + 1} questions, 1 entry, latest quiz and all history rows passed`,
+    );
     await btn("课程资料");
     await btn("写笔记");
     await p.fill("[name=title]", "隔离测试");
@@ -341,7 +712,7 @@ const assert = require("node:assert/strict");
     await p.getByText("暂无这类资料").waitFor();
     await p.selectOption("#term", "4");
     await p.waitForSelector("[data-id=os]");
-    assert.equal(await p.locator(".nav button").count(), 8);
+    assert.equal(await p.locator(".nav button").count(), 5);
     await btn("退出");
     await btn("学生 B");
     await p.fill(
@@ -395,7 +766,16 @@ const assert = require("node:assert/strict");
     await p.check("#auth");
     await click("#publish button");
     await p.waitForSelector("dialog[open]", { state: "detached" });
-    await p.getByText(/独立测试课件.*v1/).waitFor();
+    await p
+      .locator(".material")
+      .filter({ hasText: "独立测试课件" })
+      .getByText("当前 v1")
+      .waitFor();
+    assert.deepEqual(errors, []);
+    await btn("班级分析");
+    await p.getByText("暂无达到展示人数的易错题").waitFor();
+    await btn("知识图谱");
+    await p.waitForSelector("#concept-select");
     assert.deepEqual(errors, []);
     console.log("Browser flow passed");
   } catch (e) {

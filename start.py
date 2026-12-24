@@ -23,6 +23,9 @@ def cluster():
     env = dict(
         os.environ,
         ATLAS_SECRET=secrets.token_urlsafe(48),
+        ATLAS_SHOWCASE=os.environ.get(
+            "ATLAS_SHOWCASE", "0" if "ATLAS_DATA" in os.environ else "1"
+        ),
         PYTHONIOENCODING="utf-8",
         PYTHONUNBUFFERED="1",
     )
@@ -73,6 +76,19 @@ def cluster():
         else:
             raise RuntimeError("服务启动超时")
         url = f"http://127.0.0.1:{BASE}"
+        if env["ATLAS_SHOWCASE"] == "1":
+            for i in (2, 3):
+                response = requests.post(
+                    f"http://127.0.0.1:{BASE + i}/internal/examples",
+                    headers={
+                        "X-Service": env["ATLAS_SECRET"],
+                        "X-Role": "admin",
+                        "X-User": "admin",
+                    },
+                    json={},
+                    timeout=12,
+                )
+                response.raise_for_status()
         print("课程知行已启动", url, "按 Ctrl+C 关闭", flush=True)
         yield url, children
     finally:

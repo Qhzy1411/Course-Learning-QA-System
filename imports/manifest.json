@@ -12,36 +12,12 @@
     "sha256": "19320e2be01db9b8ce4cc34e934da381b4ca72ac5ec86ec6fd3d4056c55cd0e2"
   },
   {
-    "name": "sample-et.atlas.enc",
-    "sha256": "7e7baf4fd2fe8550c0b03822e955abe86342d61b84a594f0719b5634e9be0c26"
-  },
-  {
-    "name": "sample-ja.atlas.enc",
-    "sha256": "f26de8eefd633efb05ed5669bea7ad4ec343ac4f0e4db6af3679a150da9f6bd3"
-  },
-  {
-    "name": "sample-py.atlas.enc",
-    "sha256": "c77a4f54a6e20d986ec34e944ab0a09fae07132d680ae35b19b64d9a7bb19fdb"
-  },
-  {
     "name": "sample-al.atlas.enc",
     "sha256": "5a8f39923a55c7e87fbf234623aadd40aa1d9325210990adcb30ba6a8d06ac11"
   },
   {
-    "name": "sample-ap.atlas.enc",
-    "sha256": "8ae4c4acc1ca5664ba62d02cbdf7743e1d3fcc6b0e7aa8d6f96657c2c0afef06"
-  },
-  {
     "name": "sample-as.atlas.enc",
     "sha256": "e5bb6427e31749930ade5da65b05fa857b3bb0d445b20d6ee2d3faa0b459adb1"
-  },
-  {
-    "name": "sample-hw.atlas.enc",
-    "sha256": "5a2222d43a3f13b61b375e306e86140d42f52ad015ba3cbcfa92de2cd8911c1c"
-  },
-  {
-    "name": "sample-io.atlas.enc",
-    "sha256": "33ddf4bbadbe46427b8e6de681b06328a8bdbfe5ae420a1b8bb282855f4cebda"
   },
   {
     "name": "sample-ml.atlas.enc",
@@ -70,5 +46,41 @@
   {
     "name": "sample-se.atlas.enc",
     "sha256": "db81952bcc04b4581350525bb9e6f859fba9c702a883cd087f5398280da62037"
+  },
+  {
+    "name": "sample-al-02.atlas.enc",
+    "sha256": "6892ce7e0943ddf7be82c920ff2f557ac9d2f6666d5c2a696a3a947baff774eb"
+  },
+  {
+    "name": "sample-as-02.atlas.enc",
+    "sha256": "d68a41e1a4114f19d31691c05621f180a5121ca734eb972503c8b240722581ae"
+  },
+  {
+    "name": "sample-cp-02.atlas.enc",
+    "sha256": "e5088daf4298e1b0f971a013cdedc6da909773dd64975b404089b6b8cb5f87b6"
+  },
+  {
+    "name": "sample-ds-02.atlas.enc",
+    "sha256": "d9ab5e577da55df50c69e4c1cb25c2d336d9ac9ae0a6ab072372cb512e6b1dcf"
+  },
+  {
+    "name": "sample-nt-02.atlas.enc",
+    "sha256": "f9279c88dc8d3bdf87c4619994935551f154b170af058175b5a84e3f469c55a8"
+  },
+  {
+    "name": "sample-os-02.atlas.enc",
+    "sha256": "668e2a1a5a3b8587bc2649db0488cc964da5dd67e19a23795b8d9713aa604906"
+  },
+  {
+    "name": "sample-se-02.atlas.enc",
+    "sha256": "c454a7273ce8302e3551c21ed84119cfa1ce9c41b86b0776f5aa917d9b8cb335"
+  },
+  {
+    "name": "sample-se-03.atlas.enc",
+    "sha256": "4a2e15a6fab4d134384d1b1cadee79aea15eb713a2d40c6d0800c73880f8e1a6"
+  },
+  {
+    "name": "sample-se-04.atlas.enc",
+    "sha256": "68f7e3ffe9e82bad437aa23f9e3cf6a33b5e693645196c1d3310561123c791a5"
   }
 ]

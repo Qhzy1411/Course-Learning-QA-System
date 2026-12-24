@@ -6,8 +6,8 @@ from .common import digest, now, one, rows, schema, uid
 TERMS = ["大一上", "大一下", "大二上", "大二下", "大三上", "大三下", "大四上", "大四下"]
 GROUPS = {
     5: "cc云计算 se软件工程 cv图像处理与机器视觉 fa形式语言与自动机",
-    4: "os操作系统 nt计算机网络 al算法设计与分析 ml机器学习 as汇编语言 io物联网 ap移动应用开发 hw硬件课程设计",
-    3: "ds数据结构与算法 db数据库 cp计算机组成原理 jaJava pyPython et计算机伦理",
+    4: "os操作系统 nt计算机网络 al算法设计与分析 ml机器学习 as汇编语言",
+    3: "ds数据结构与算法 db数据库 cp计算机组成原理",
 }
 KINDS = ["课件", "电子教材", "作业", "公开习题", "笔记"]
 
@@ -39,6 +39,7 @@ def setup():
  CREATE TABLE IF NOT EXISTS events(time INT,trace TEXT,actor TEXT,doc TEXT,action TEXT,note TEXT);
  CREATE TABLE IF NOT EXISTS pages(id INTEGER PRIMARY KEY,doc TEXT,loc TEXT,body TEXT);
  CREATE TABLE IF NOT EXISTS solutions(page INTEGER PRIMARY KEY REFERENCES pages(id) ON DELETE CASCADE,kind TEXT NOT NULL,answer TEXT NOT NULL,explanation TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS teaching_focus(page INTEGER PRIMARY KEY REFERENCES pages(id) ON DELETE CASCADE,prompt TEXT NOT NULL,summary TEXT NOT NULL,actor TEXT NOT NULL,updated INTEGER NOT NULL,sample INTEGER NOT NULL DEFAULT 0);
  CREATE TABLE IF NOT EXISTS review_cards(page INTEGER PRIMARY KEY REFERENCES pages(id) ON DELETE CASCADE,prompt TEXT NOT NULL,summary TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS visuals(page INTEGER PRIMARY KEY REFERENCES pages(id) ON DELETE CASCADE,format TEXT NOT NULL,image BLOB NOT NULL);
  CREATE TABLE IF NOT EXISTS rendering(doc TEXT PRIMARY KEY REFERENCES docs(id), file BLOB NOT NULL);
@@ -243,6 +244,16 @@ def search(c, user, key, q):
         for d in all_docs
         if d["term"] <= course["term"]
         and (
+            d["source"] != "知行 · 自编概念与应用练习"
+            or re.search("练习|习题|题面", q)
+            or not any(
+                x["course"] == d["course"]
+                and x["source"] != "知行 · 自编概念与应用练习"
+                and not x["owner"]
+                for x in all_docs
+            )
+        )
+        and (
             d["kind"] not in ("作业", "公开习题")
             or re.search("练习|题面|习题|这道题", q)
             or (
@@ -260,12 +271,22 @@ def search(c, user, key, q):
         if len(q.replace(course["name"], "").strip(" ？?是什么如何的")) >= 2
         else q
     )
-    main = ranked(
-        c,
-        {d["id"]: d for d in candidates if d["course"] == key},
-        topic,
-        8 if policy else 3,
-    )
+    from .semantic import fuse
+
+    scope = {d["id"]: d for d in candidates if d["course"] == key}
+    main = ranked(c, scope, topic, 8 if policy else 12)
+    if not policy:
+        definition = re.fullmatch(
+            r"(?:请问[，, ]*)?(?:什么是(.+?)|(.+?)是什么)[？?。 ]*", topic
+        )
+        if definition:
+            subject = clean(definition[1] or definition[2])
+            main.sort(
+                key=lambda h: not (
+                    subject in clean(h["text"].splitlines()[0]) and len(h["text"]) >= 60
+                )
+            )
+        main = fuse(c, scope, topic, main, 3)[:3]
     if policy:
         words = POLICY.findall(q)
         main = [r for r in main if any(w in r["text"] for w in words)][:4]
@@ -286,6 +307,7 @@ def search(c, user, key, q):
                 c, {d["id"]: d for d in candidates if d["name"] != course["name"]}, q, 2
             )
     for r in hits:
+        r.setdefault("match", "关键词")
         r["role"] = (
             "主课依据"
             if r["course"] == key

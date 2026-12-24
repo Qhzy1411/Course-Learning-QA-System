@@ -31,11 +31,14 @@ def dispatch(app):
         with app.app_context():
             g.user, g.role, g.trace = job["actor"], job["role"], job["trace"]
             target, key = job["target"], job["object"]
+            payload = {"doc" if name == "catalog" else "task": key}
+            if name == "catalog" and key.startswith("course:"):
+                payload = {"course": key.removeprefix("course:")}
             try:
                 call(
                     target,
                     "/internal/purge",
-                    {"doc" if name == "catalog" else "task": key},
+                    payload,
                     timeout=2,
                 )
             except Problem:

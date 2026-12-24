@@ -227,6 +227,56 @@ aside select {
   padding: 12px;
   gap: 11px;
 }
+.personal-course {
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+  min-width: 0;
+}
+.personal-course.selected {
+  background: #e4edff;
+}
+.personal-course [data-do="course"] {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nav .remove-course {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  margin-right: 4px;
+  color: var(--muted);
+  justify-content: center;
+}
+.nav .remove-course:hover,
+.nav .remove-course:focus-visible {
+  color: #b62536;
+  background: #ffeced;
+}
+.nav .remove-course svg {
+  width: 18px;
+  height: 18px;
+}
+dialog:has(#remove-course) {
+  width: min(450px, 94vw);
+}
+#remove-course p {
+  overflow-wrap: anywhere;
+}
+#remove-course .row {
+  justify-content: flex-end;
+}
+.confirm-delete {
+  background: #c5313e;
+  color: white;
+  padding: 9px 18px;
+}
+.confirm-delete:hover {
+  background: #a51e2d;
+  color: white;
+}
 .nav button.active {
   background: #e4edff;
   color: #164cca;
@@ -648,6 +698,13 @@ body:has(dialog[open]) {
     overflow: auto;
     width: 100%;
   }
+  .personal-course {
+    flex: none;
+  }
+  .personal-course [data-do="course"] {
+    white-space: normal;
+    max-width: 60vw;
+  }
   .nav button {
     padding: 7px 10px;
     width: auto;
@@ -746,5 +803,113 @@ body:has(dialog[open]) {
   }
   .login .filters button {
     font-size: 13px;
+  }
+}
+
+.management-toolbar {
+  margin: 0 0 18px;
+}
+.management-toolbar .filters {
+  margin: 0;
+}
+.management .card {
+  padding: 18px 22px;
+}
+.management h2 {
+  font-size: 17px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+  gap: 9px;
+}
+.management h2 svg {
+  color: var(--blue);
+}
+.management h2 small {
+  margin-left: 3px;
+}
+.material {
+  padding: 13px 0;
+}
+.material-label {
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 230px;
+}
+.material-actions {
+  gap: 8px;
+}
+.material-actions button,
+.version-line button {
+  font-size: 14px;
+}
+.material [data-do="versions"] {
+  color: var(--muted);
+  padding: 7px 6px;
+  gap: 5px;
+}
+.material [data-do="versions"] svg {
+  width: 16px;
+  height: 16px;
+}
+.material [aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.material [aria-expanded="true"],
+.material [data-do="versions"]:hover {
+  color: var(--blue);
+  background: #f0f5ff;
+}
+.versions {
+  margin-top: 12px;
+  background: #f7f9fd;
+  border-radius: 12px;
+  padding: 0 16px;
+}
+.version-line {
+  padding: 13px 0;
+  font-size: 14px;
+}
+.version-line + .version-line {
+  border-top: 1px solid var(--line);
+}
+.version-line .row {
+  gap: 8px;
+}
+.version-line > div:first-child {
+  flex: 1 1 270px;
+  min-width: 0;
+}
+.version-line small {
+  display: block;
+}
+.version-line > div > small {
+  margin-top: 6px;
+}
+.muted-state {
+  color: #586782;
+  background: #edf0f6;
+}
+@media (max-width: 740px) {
+  .management .card {
+    padding: 15px;
+  }
+  .material-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .material-actions button {
+    padding: 6px;
+  }
+  .material-actions [data-do="versions"] {
+    margin-left: auto;
+  }
+  .versions {
+    padding: 0 12px;
+  }
+  .management-toolbar .filters {
+    gap: 2px;
+  }
+  .management-toolbar .filters button {
+    padding: 7px;
   }
 }

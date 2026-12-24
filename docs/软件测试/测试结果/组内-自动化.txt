@@ -1,0 +1,46 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.7, pytest-8.4.2, pluggy-1.7.0
+rootdir: .
+configfile: pytest.ini
+testpaths: tests
+collecting ... collected 24 items
+
+tests/test_backup.py::test_round_trip PASSED                             [  4%]
+tests/test_catalog.py::test_privacy PASSED                               [  8%]
+tests/test_catalog.py::test_parallel_publish PASSED                      [ 12%]
+tests/test_catalog.py::test_failure_and_retry PASSED                     [ 16%]
+tests/test_catalog.py::test_internal PASSED                              [ 20%]
+tests/test_catalog.py::test_page_access_and_purge PASSED                 [ 25%]
+tests/test_catalog.py::test_solutions_are_separate_and_revocable PASSED  [ 29%]
+tests/test_catalog.py::test_guide_ignores_labels_and_keeps_complete_sentences PASSED [ 33%]
+tests/test_catalog.py::test_chapter_order_across_views PASSED            [ 37%]
+tests/test_catalog.py::test_backfill_and_same_chapter_order PASSED       [ 41%]
+tests/test_env.py::test_fresh_demo_configuration PASSED                  [ 45%]
+tests/test_materials.py::test_materials_import PASSED                    [ 50%]
+tests/test_system.py::test_gateway PASSED                                [ 54%]
+tests/test_system.py::test_idempotent PASSED                             [ 58%]
+tests/test_system.py::test_timeout PASSED                                [ 62%]
+tests/test_system.py::test_publish_during_generation PASSED              [ 66%]
+tests/test_system.py::test_study_and_withdraw PASSED                     [ 70%]
+tests/test_system.py::test_conflict_delete PASSED                        [ 75%]
+tests/test_system.py::test_personal_file_lifecycle PASSED                [ 79%]
+tests/test_system.py::test_term_isolation PASSED                         [ 83%]
+tests/test_system.py::test_delete_personal_course PASSED                 [ 87%]
+tests/test_system.py::test_guide_grouping PASSED                         [ 91%]
+tests/test_system.py::test_replayed_upload PASSED                        [ 95%]
+tests/test_system.py::test_two_students_share_only_course_library PASSED [100%]
+
+============================== warnings summary ===============================
+<frozen importlib._bootstrap>:488
+<frozen importlib._bootstrap>:488
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+<frozen importlib._bootstrap>:488
+<frozen importlib._bootstrap>:488
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+<frozen importlib._bootstrap>:488
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 24 passed, 5 warnings in 25.76s =======================

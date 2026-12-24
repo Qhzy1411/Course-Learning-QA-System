@@ -184,13 +184,14 @@ function flip(index) {
 }
 function showExercises(d, page) {
   const pages = d.pages,
-    drafts = new Map();
+    drafts = new Map(),
+    attempts = new Map();
   openBook(
     d,
     `<div class="sheet-scroll reader"><article class="sheet exercises">
  <div class="exercise-nav"><select id="jump-task" aria-label="选择题号">${pages.map((q, i) => `<option value="${i}">第 ${i + 1} 题 / 共 ${pages.length} 题</option>`).join("")}</select>
  <div><button type="button" id="prev-task">上一题</button><button type="button" class="outline" id="next-task">下一题</button></div></div>
- <div id="question"></div><small class="draft-note">本次作答仅在此窗口保留，关闭后清空。</small>${sourceNote(d)}</article></div>`,
+ <div id="question"></div><small class="draft-note">草稿关闭即清空。选择题查看答案后记录判定结果，文字题由本人自评。</small>${sourceNote(d)}</article></div>`,
     false,
   );
   const jump = $("#jump-task"),
@@ -205,6 +206,7 @@ function showExercises(d, page) {
     const [stem, ...choices] = p.body.split(/\n(?=[A-H][.、．]\s*)/);
     const selected = drafts.get(p.id) || "";
     frame.innerHTML = `<div class="question-head"><span>${esc(p.problem)}</span><small id="answered"></small></div>
+   ${d.source === "知行 · 自编概念与应用练习" && p.concept_note ? `<details class="study-note" ${page == p.id ? "open" : ""}><summary>知识点讲解</summary><p>${markup(p.concept_note)}</p></details>` : ""}
    <p class="stem" id="stem">${markup(stem)}</p>
    ${
      choices.length
@@ -229,6 +231,7 @@ function showExercises(d, page) {
       reveal.setAttribute("aria-expanded", "false");
     }
     frame.oninput = (e) => {
+      attempts.delete(p.id);
       if (e.target.value.trim()) drafts.set(p.id, e.target.value);
       else drafts.delete(p.id);
       progress();
@@ -236,6 +239,7 @@ function showExercises(d, page) {
     };
     clear.onclick = () => {
       drafts.delete(p.id);
+      attempts.delete(p.id);
       go(index);
     };
     reveal.onclick = async () => {
@@ -258,6 +262,44 @@ function showExercises(d, page) {
         result.innerHTML = `<div class="spread"><strong>参考答案</strong><small>${feedback}</small></div>
        ${choice ? `<p class="key">${markup(choice)}</p>` : studyAnswer(s.answer)}
        <strong>简要讲解</strong><p>${markup(s.explanation)}</p>`;
+        if (!admin && value && !d.owner) {
+          const marker = document.createElement("div");
+          marker.className = "row wrap";
+          result.append(marker);
+          if (!attempts.has(p.id))
+            attempts.set(p.id, { key: crypto.randomUUID() });
+          const trial = attempts.get(p.id);
+          const record = async (grade) => {
+            if (trial.sending) return;
+            trial.sending = true;
+            try {
+              const status = await api(
+                "study/work/" + d.course + "/" + d.id + "/" + p.id,
+                { key: trial.key, ...(choice ? { choice: value } : { grade }) },
+              );
+              trial.saved = status.outcome;
+              marker.textContent =
+                "已记录 · " + trial.saved + "　可在学习分析中查看";
+            } catch (err) {
+              marker.textContent = "记录失败 · " + err.message;
+            } finally {
+              trial.sending = false;
+            }
+          };
+          if (trial.saved) marker.textContent = "已记录 · " + trial.saved;
+          else if (choice) await record();
+          else
+            for (const grade of ["需巩固", "已掌握"]) {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "outline";
+              b.textContent = "自评 · " + grade;
+              b.onclick = () => record(grade);
+              marker.append(b);
+            }
+        }
+        if (!result.isConnected || reading !== d || drafts.get(p.id) !== value)
+          return;
         result.hidden = false;
         reveal.textContent = "收起参考答案";
         reveal.setAttribute("aria-expanded", "true");
@@ -371,6 +413,8 @@ dialog.addEventListener("close", () => {
   if (dialog.classList.contains("book-dialog")) {
     dialog.innerHTML = "";
     reading = null;
+    if (user && course && !admin && ["期末讲义", "学习分析"].includes(tab))
+      show().catch(error);
     if (user && course && !admin && ["课程资料", "学习首页"].includes(tab)) {
       const frame = $("#page");
       const last = $("#page .resume");

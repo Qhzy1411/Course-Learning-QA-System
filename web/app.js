@@ -26,6 +26,9 @@ function markup(text, plain = false) {
     );
 }
 const icons = {
+  chevron: "M6 9l6 6 6-6",
+  trash:
+    "M3 6h18M9 6V3h6v3M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7m4-7v7",
   course: "M4 5h6l2 2h9v13H3V5zM3 10h18",
   cloud: "M7 19a5 5 0 1 1 0-10 6 6 0 0 1 12 2 4 4 0 1 1 0 8z",
   code: "M8 6l-6 6 6 6m8 0 6-6-6-6M14 3l-4 18",
@@ -202,14 +205,35 @@ function termOptions(t) {
     .reverse()
     .join("");
 }
+function courseRow(c) {
+  const count = docs.filter((d) => d.course === c.id).length;
+  const active = c.id === course?.id;
+  const label = button(
+    "course",
+    `<span class="icon">${icon({ cc: "cloud", se: "code", cv: "image", fa: "graph" }[c.id])}</span><span>${esc(c.name)}<small>${count} 份资料</small></span>`,
+    c.id,
+    active ? "active" : "",
+  );
+  if (!c.can_delete || admin) return label;
+  const hint = esc("删除课程「" + c.name + "」");
+  return `<div class="personal-course${active ? " selected" : ""}">${label}<button type="button" data-do="remove-course" data-id="${esc(c.id)}" class="remove-course" title="${hint}" aria-label="${hint}">${icon("trash")}</button></div>`;
+}
 function frame() {
   const list = courses.filter((c) => c.term === term);
   const tabs = admin
-    ? ["资料管理", "引用反馈"]
-    : ["学习首页", "课程资料", "期末讲义", "历史问答", "引用反馈"];
+    ? ["资料管理", "知识图谱", "班级分析", "引用反馈"]
+    : [
+        "学习首页",
+        "课程资料",
+        "期末讲义",
+        "学习分析",
+        "知识图谱",
+        "历史问答",
+        "引用反馈",
+      ];
   app.innerHTML = `<header>${brand}<div class="row"><span class="avatar">${admin ? "管" : "学"}</span><small>${admin ? "课程管理员" : user === "peer" ? "学生 B" : "学生 A"}</small>${button("logout", "退出")}</div></header>
  <div class="layout"><aside><select id="term" aria-label="切换学期">${termOptions(term)}</select><div class="spread"><strong>我的课程</strong><small>${list.length} 门</small></div>
- <div class="nav">${list.map((c) => button("course", `<span class="icon">${icon({ cc: "cloud", se: "code", cv: "image", fa: "graph" }[c.id])}</span><span>${esc(c.name)}<small>${docs.filter((d) => d.course === c.id).length} 份资料</small></span>`, c.id, c.id === course?.id ? "active" : "")).join("")}</div>
+ <div class="nav">${list.map(courseRow).join("")}</div>
  ${admin ? "" : button("add", icon("plus") + "添加课程", "", "add")}</aside>
  <main>${course ? `<div class="spread wrap"><h1>${esc(course.name)}</h1>${button("upload", icon("plus") + (admin ? "上传版本" : "导入资料"), "", "outline")}</div><div class="tabs">${tabs.map((t) => button("tab", t, t, tab === t ? "active" : "")).join("")}</div><div id="page">正在读取…</div>` : empty("这个学期还没有课程", admin ? "切换学期查看已有课程。" : "点击「添加课程」建立自己的学习空间。")}</main></div>`;
 }
@@ -219,10 +243,31 @@ async function show(t = tab) {
   frame();
   if (!course) return;
   let html = "";
-  if (t === "学习首页") html = home();
+  if (t === "学习首页") {
+    html = home();
+    if (!task)
+      api("study/insights/" + course.id)
+        .then((data) => {
+          if (n === epoch && $("#continue"))
+            $("#continue").innerHTML = homeReview(data);
+        })
+        .catch(() => {});
+  }
   if (t === "课程资料") html = library();
   if (t === "资料管理") html = management();
-  if (t === "期末讲义") html = guide(await api("study/guide/" + course.id));
+  if (t === "期末讲义") {
+    const data = await api("study/guide/" + course.id);
+    if (n !== epoch) return;
+    html = guide(data);
+  }
+  if (t === "知识图谱") {
+    const data = await api("catalog/graph/" + course.id);
+    if (n !== epoch) return;
+    html = graphView(data);
+  }
+  if (t === "学习分析")
+    html = personalView(await api("study/insights/" + course.id));
+  if (t === "班级分析") html = classView(await api("study/class/" + course.id));
   if (t === "历史问答")
     html = historyList((await api("qa/history/" + course.id)).items);
   if (t === "引用反馈") html = feedback((await api("study/feedback")).items);
@@ -259,7 +304,7 @@ function home() {
   return `<div class="panel"><img class="art" src="/art.svg" alt=""><div class="hero"><h2>今天想弄懂什么？</h2><p class="muted">先查本课资料，必要时自动关联本学期和以往课程。</p></div>
  <form id="ask" class="ask"><textarea aria-label="问题" name="q" rows="2" required maxlength="1000" placeholder="输入知识点或问题…"></textarea><div class="spread"><small>${terms[term - 1]} · ${list.length} 份课程资料</small><div class="row"><button value="search">${icon("find")}只查原文</button><button value="ask" class="primary">${icon("spark")}提问</button></div></div></form>
  ${examplesHere.length ? `<div class="row samples wrap"><small>试一试</small>${examplesHere.map((q) => button("example", esc(q), q)).join("")}</div>` : ""}</div>
- <section id="response">${task ? answer() : ""}</section>
+ <div id="continue"></div><section id="response">${task ? answer() : ""}</section>
  ${
    task
      ? ""
@@ -288,10 +333,10 @@ function answer() {
     button("cite", s, n, "cite"),
   );
   return `<div class="spread space wrap"><h2 class="question">${esc(t.question)}</h2>${button("clear", "收起结果", "", "link")}</div>
- <div class="card stack"><div class="spread wrap"><strong>${esc(stateText[t.state] || "任务中断，请重试")}</strong>${t.stale ? '<span class="pill amber">已停用 · 历史快照</span>' : ""}</div>
- ${cite ? `<div class="answer">${cite}</div>` : ""}
- <div class="row wrap">${live ? button("jump", "开始自测 · 5 题", "", "primary") + button("pin", t.pinned ? "取消复习标记" : "标为复习要点", "", "outline") + button("follow", "继续追问", "", "outline") : ""}${!["withdrawn", "running"].includes(t.state) ? button("retry", live ? "重新回答" : t.state === "found" ? "根据原文回答" : "重新查询", "", "link") : ""}</div></div>
- ${t.refs.length ? `<h2 class="space">原文依据 · ${t.refs.length}</h2><div class="card">${t.refs.map((r, i) => `<div id="ref${i + 1}" class="item"><div class="row wrap"><span class="pill ${r.course === course.id ? "" : "green"}">${terms[r.term - 1]} · ${esc(r.name)}</span><small>${r.course === course.id ? "主课" : "关联原理"}${r.owner ? " · 个人资料" : ""}${r.state === "stopped" ? " · 已停用快照" : ""}</small></div><h3>[${i + 1}] ${esc(r.title)} · v${r.ver} · ${esc(r.loc)}</h3><div class="quote">${markup(r.text)}</div><div class="row wrap">${r.state === "live" ? button("read", "打开原页", r.id + ":" + r.page, "link") : ""}${!r.owner ? button("feedback", "反馈这条引用", r.page) : ""}</div></div>`).join("")}</div>` : ""}
+ <div class="card stack"><div class="spread wrap"><strong>${t.id.startsWith("demo") ? "模拟问答 · " : ""}${esc(stateText[t.state] || "任务中断，请重试")}</strong>${t.stale ? '<span class="pill amber">已停用 · 历史快照</span>' : ""}</div>
+ ${cite ? `<div class="answer">${cite}</div>` : ""}${explanation(t)}
+ <div class="row wrap">${live ? button("jump", "开始自测 · 5 题", "", "primary") + button("follow", "继续追问", "", "outline") : ""}${!["withdrawn", "running"].includes(t.state) ? button("retry", live ? "重新回答" : t.state === "found" ? "根据原文回答" : "重新查询", "", "link") : ""}</div></div>
+ ${t.refs.length ? `<h2 class="space">原文依据 · ${t.refs.length}</h2><div class="card">${t.refs.map((r, i) => `<div id="ref${i + 1}" class="item"><div class="row wrap"><span class="pill ${r.course === course.id ? "" : "green"}">${terms[r.term - 1]} · ${esc(r.name)}</span><small>${r.course === course.id ? "主课" : "关联原理"}${r.match ? " · " + esc(r.match) : ""}${r.owner ? " · 个人资料" : ""}${r.state === "stopped" ? " · 已停用快照" : ""}</small></div><h3>[${i + 1}] ${esc(r.title)} · v${r.ver} · ${esc(r.loc)}</h3><div class="quote">${markup(r.text)}</div><div class="row wrap">${r.state === "live" ? button("read", "打开原页", r.id + ":" + r.page, "link") : ""}${!r.owner ? button("feedback", "反馈这条引用", r.page) : ""}</div></div>`).join("")}</div>` : ""}
  ${live ? `<div id="practice" class="space">${result ? quizResult(result) : "正在整理五道题…"}</div>` : ""}`;
 }
 function quizForm(q) {
@@ -302,7 +347,7 @@ function quizResult(q) {
 }
 function historyList(items) {
   return items.length
-    ? `<div class="card">${items.map((t) => `<div class="item spread"><div>${button("task", esc(t.question), t.id, "title")}<div><small>${timing(t.started)} · ${t.stale ? "历史快照" : esc(stateText[t.state])}${t.pinned ? " · 已标记" : ""}</small></div></div>${button("delete", "删除", t.id, "danger")}</div>`).join("")}</div>`
+    ? `<div class="card">${items.map((t) => `<div class="item spread"><div>${button("task", esc(t.question), t.id, "title")}<div><small>${t.id.startsWith("demo") ? "模拟记录 · " : ""}${timing(t.started)} · ${t.stale ? "历史快照" : esc(stateText[t.state])}</small></div></div>${button("delete", "删除", t.id, "danger")}</div>`).join("")}</div>`
     : empty("还没有问答记录", "本课的提问和检索仅在这里对你可见。");
 }
 function studyAnswer(text) {
@@ -317,52 +362,208 @@ function lessonLabel(d) {
   return d.chapter && d.kind === "课件" ? "第 " + d.chapter + " 章 · " : "";
 }
 function guide(data) {
-  const recall = (
-    t,
-  ) => `<details class="item"><summary>${t.pinned ? "★ " : ""}${t.parent ? "追问 · " : ""}${esc(t.question)}</summary>${studyAnswer(t.answer)}
- <small>${timing(t.started)} · ${t.grades.length ? "自测结果　" + t.grades.join(" / ") : "来自我的问答"}</small><div>${button("task", "核对原文与练习 →", t.id, "link")}</div></details>`;
-  const groups = new Map();
+  const progress = data.progress;
+  const sections = new Map(
+    data.sections.map((s) => [s.id, { ...s, questions: [], errors: [] }]),
+  );
+  function section(id) {
+    if (!sections.has(id))
+      sections.set(id, {
+        id,
+        title: "跨课程回顾",
+        questions: [],
+        errors: [],
+        outline: [],
+      });
+    return sections.get(id);
+  }
   for (const t of data.items) {
     const p = data.items.find((v) => v.id === t.parent) || t;
-    const id = p.refs[Number(p.answer.match(/\[(\d+)\]/)?.[1] || 1) - 1]?.id;
-    if (!groups.has(id)) groups.set(id, []);
-    groups.get(id).push(t);
+    const id = (
+      p.refs[Number(p.answer.match(/\[(\d+)\]/)?.[1] || 1) - 1] || p.refs[0]
+    ).id;
+    section(id).questions.push(t);
   }
-  const chapters = data.sections
-    .map((s, i) => {
-      const qs = groups.get(s.id) || [];
-      groups.delete(s.id);
-      return `<section id="section${i}" class="card stack"><div class="spread wrap"><h3>${lessonLabel(s)}${esc(s.title)} · v${s.ver}</h3>${button("read", "阅读资料 →", s.id, "link")}</div>
-  ${qs.length ? `<div><span class="pill green">我的问题与练习</span>${qs.map(recall).join("")}</div>` : ""}
-  <div>${s.outline.length ? "" : "<small>可打开原页阅读，针对这份资料的个人问答会归入本节。</small>"}${s.outline.map((p, j) => `<details class="item recall" ${j === 0 ? "open" : ""}><summary>${j + 1}. ${markup(p.prompt)}</summary>${studyAnswer(p.summary)}${button("read", s.kind === "公开习题" ? "做一道练习 →" : "查看" + esc(p.loc), s.id + ":" + p.id, "link")}</details>`).join("")}</div></section>`;
-    })
+  for (const m of progress.mistakes) section(m.doc).errors.push(m);
+  const list = [...sections.values()].filter(
+    (s) => s.outline.length || s.questions.length || s.errors.length,
+  );
+  const badge = (text, teacher = false) =>
+    `<span class="pill ${teacher ? "green" : ""}">${esc(text)}</span>`;
+  function wholeSectionSource(s) {
+    if (!s.outline.length || s.questions.length || s.errors.length) return "";
+    const name = s.outline[0].sources.find((v) => v.includes("教师"));
+    return name && s.outline.every((p) => p.sources.includes(name)) ? name : "";
+  }
+  function render(s) {
+    const common = wholeSectionSource(s);
+    let n = 0;
+    const summary = (title, tags) =>
+      `<summary><span>${++n}. ${markup(title)}</span> ${tags}</summary>`;
+    const key = (t) => t.trim().replace(/[？?。！! ]+$/, "");
+    const duplicates = new Set();
+    const cards = s.outline
+      .map((p) => {
+        const related = s.questions.find(
+          (t) => key(t.question) === key(p.prompt),
+        );
+        if (related) duplicates.add(related.id);
+        const teacher = p.sources.find((v) => v.includes("教师"));
+        const personal = p.sources
+          .filter((v) => v !== teacher)
+          .map((v) => v.replace(/^我的/, ""))
+          .join("、");
+        const tags =
+          (teacher && !common ? badge(teacher, true) : "") +
+          (personal
+            ? badge(
+                (p.ai ? "AI 整理 · " : teacher ? "关联" : "我的") + personal,
+              )
+            : "");
+        return `<details class="item recall ${related ? "guide-question" : ""}">${summary(p.prompt, tags + (related ? badge("已提问 " + related.ask_count + " 次") : ""))}
+        ${studyAnswer(p.summary)}
+        <div class="row wrap">${button("read", "查看" + esc(p.loc), s.id + ":" + p.id, "link")}${related ? button("task", "回看问答", related.id, "link") : ""}</div></details>`;
+      })
+      .join("");
+    const questions = s.questions
+      .filter((t) => !duplicates.has(t.id))
+      .map(
+        (t) =>
+          `<details class="item guide-question">${summary((t.parent ? "追问 · " : "") + t.question, badge(t.ask_count > 1 ? "已提问 " + t.ask_count + " 次" : "我的问答"))}
+      ${studyAnswer(t.answer)}
+      <small>${t.id.startsWith("demo") ? "模拟记录 · " : ""}最近提问 ${timing(t.started)}${t.grades.length ? " · 最近自测　" + t.grades.join(" / ") : ""}</small>
+      <div>${button("task", "核对原文与练习 →", t.id, "link")}</div></details>`,
+      )
+      .join("");
+    const errors = s.errors
+      .map(
+        (
+          x,
+        ) => `<details class="item guide-mistake">${summary(x.title, badge(x.state === "已订正" ? "已订正" : x.kind + " · 需巩固", x.state === "已订正"))}
+      <article><small>${x.demo ? "模拟记录 · " : ""}${esc(x.source)} · ${x.tries} 次作答</small>
+      ${studyAnswer([x.answer, x.hint !== x.answer ? x.hint : ""].filter(Boolean).join("\n"))}
+      ${x.task ? button("retry-quiz", "再练这道题", x.task + ":" + x.idx, "outline") : button("read", "重新作答", x.doc + ":" + x.page, "outline")}</article></details>`,
+      )
+      .join("");
+    return cards + questions + errors;
+  }
+  const label = (s) => lessonLabel(s) + esc(s.title);
+  const chapters = list
+    .map(
+      (s, i) =>
+        `<section id="section${i}" class="card stack guide-section"><div class="spread wrap"><h3>${label(s)}${s.ver ? " · v" + s.ver : ""} ${wholeSectionSource(s) ? badge(wholeSectionSource(s), true) : ""}</h3>${s.ver ? button("read", "阅读资料 →", s.id, "link") : ""}</div><div>${render(s)}</div></section>`,
+    )
     .join("");
-  return `<div class="stack"><div class="panel stack"><h2>${esc(course.name)} · 期末讲义</h2><p>${data.sections.length} 份资料　${data.items.length} 条问答　${data.items.filter((x) => x.pinned).length} 个复习标记</p>
- <select id="chapters" aria-label="讲义目录"><option value="">跳转到章节</option>${data.sections.map((s, i) => `<option value="${i}">${lessonLabel(s)}${esc(s.title)}</option>`).join("")}</select></div>
- ${
-   data.items.some((t) => t.pinned)
-     ? `<div class="card"><h3>★ 复习要点</h3>${data.items
-         .filter((t) => t.pinned)
-         .map(recall)
-         .join("")}</div>`
-     : ""
- }
- ${chapters || empty("还没有可整理的资料", "导入课件后，可在这里复习课程要点及个人问答。")}${groups.size ? `<div class="card"><h3>跨课程回顾</h3>${[...groups.values()].flat().map(recall).join("")}</div>` : ""}</div>`;
+  return `<div class="stack"><div class="panel stack"><div class="spread wrap"><h2>${esc(course.name)} · 期末讲义</h2>${button("tab", "学习分析 →", "学习分析", "link")}</div>
+  <small>${progress.asks} 条问答　${progress.mistakes.filter((x) => x.state === "需巩固").length} 题需巩固　${progress.mistakes.filter((x) => x.state === "已订正").length} 题已订正</small>
+  ${list.length ? `<select id="chapters" aria-label="讲义目录"><option value="">跳转到章节</option>${list.map((s, i) => `<option value="${i}">${label(s)}</option>`).join("")}</select>` : ""}</div>
+  ${chapters || empty("本课还没有复习内容", "提问、订正错题或写下笔记后，讲义会自动整理。教师划定的重点也会显示在这里。")}</div>`;
+}
+
+async function editFocus(id) {
+  const doc = await api("catalog/focus/" + id);
+  modal(
+    "划重点 · " + doc.title + " v" + doc.ver,
+    `<form class="stack" id="teacher-focus" data-key="${esc(id)}">
+  <label>选择原文位置<select name="page">${doc.pages.map((p) => `<option value="${p.id}">${esc(p.loc)}${p.focus ? (p.sample ? " · 模拟重点" : " · 已划重点") : p.prompt ? " · 有参考问答" : ""}</option>`).join("")}</select></label>
+  <details><summary>核对原文节选</summary><p id="focus-text"></p></details>
+  <label>复习问题<input required maxlength="180" name="prompt" placeholder="希望学生掌握什么？"></label>
+  <label>要点讲解<textarea required rows="5" maxlength="2000" name="summary" placeholder="说明结论、条件和容易混淆的地方"></textarea></label>
+  <small id="focus-status"></small>
+  <div class="row wrap"><button class="primary" value="save">保存重点</button><button class="danger" value="remove" formnovalidate>取消划重点</button></div></form>`,
+  );
+  const form = $("#teacher-focus"),
+    select = form.elements.page;
+  const update = () => {
+    const p = doc.pages[select.selectedIndex];
+    $("#focus-text").textContent =
+      p.excerpt || "本页为图片，请在资料管理中查看原文。";
+    form.elements.prompt.value = p.focus || p.prompt || "";
+    form.elements.summary.value = p.explanation || p.summary || "";
+    form.querySelector('button[value="remove"]').hidden = !p.focus;
+    $("#focus-status").textContent =
+      (p.sample
+        ? "当前为模拟教师重点。"
+        : !p.focus && p.prompt
+          ? "已填入参考问答，保存后生效。"
+          : "") + "保存后，本课学生可在期末讲义中查看。";
+  };
+  const entry =
+    doc.pages.find((p) => p.focus) ||
+    doc.pages.find((p) => p.prompt) ||
+    doc.pages[0];
+  select.value = String(entry.id);
+  select.onchange = update;
+  update();
+}
+
+function versionControls(d) {
+  const buttons = [];
+  if (d.state === "live")
+    buttons.push(
+      button("read", "查看原文", d.id, "link"),
+      button("stop", "停用", d.id),
+    );
+  if (d.state === "ready")
+    buttons.push(button("read", "预览与发布", d.id, "link"));
+  if (d.state === "failed")
+    buttons.push(button("process", "重新处理", d.id, "link"));
+  if (d.state !== "withdrawn")
+    buttons.push(button("withdraw", "撤回", d.id, "danger"));
+  return `<div class="version-line spread wrap">
+   <div><div class="row wrap"><strong>v${d.ver}</strong><span class="pill ${d.state === "live" ? "green" : d.state === "withdrawn" || d.state === "stopped" ? "muted-state" : "amber"}">${titleState[d.state]}</span><small>${d.ext ? esc(d.ext.toUpperCase()) + " · " : ""}${d.created ? timing(d.created) : ""}${d.tries > 1 ? " · 已尝试 " + d.tries + " 次" : ""}</small></div>
+   <small>来源　${esc(d.source)}</small>${d.reason ? `<p>${esc(d.reason)}</p>` : ""}</div>
+   <div class="row wrap">${buttons.join("")}</div></div>`;
+}
+function materialRow(versions) {
+  versions.sort((a, b) => b.ver - a.ver);
+  const latest = versions[0],
+    current = versions.find((d) => d.state === "live");
+  const pending = versions.filter((d) =>
+    ["ready", "failed", "pending", "processing"].includes(d.state),
+  );
+  const pendingLabel =
+    pending.length === 1
+      ? `v${pending[0].ver} ${titleState[pending[0].state]}`
+      : `${pending.length} 个版本待处理`;
+  const action =
+    pending.find((d) => d.state === "ready") ||
+    pending.find((d) => d.state === "failed");
+  const recordId = "versions-" + latest.family;
+  return `<article class="item material">
+    <div class="spread wrap">
+      <div class="material-label row wrap"><h3>${esc(latest.title)}</h3>
+      ${current ? `<span class="pill green">当前 v${current.ver}</span>` : pending.length ? "" : `<span class="pill muted-state">v${latest.ver} ${titleState[latest.state]}</span>`}
+      ${pending.length ? `<span class="pill amber">${pendingLabel}</span>` : ""}</div>
+      <div class="row wrap material-actions">
+      ${current ? button("read", "查看原文", current.id, "link") + button("focus", current.focus_count ? "划重点 · " + current.focus_count : "划重点", current.id, "link") : ""}
+      ${action && pending.length === 1 ? button(action.state === "ready" ? "read" : "process", action.state === "ready" ? "预览与发布" : "重新处理", action.id, "outline") : ""}
+      <button type="button" data-do="versions" aria-controls="${esc(recordId)}" aria-expanded="false">版本记录 (${versions.length}) ${icon("chevron")}</button></div>
+    </div>
+    <div class="versions" id="${esc(recordId)}" hidden>${versions.map(versionControls).join("")}</div>
+  </article>`;
 }
 function management() {
-  const list = managed.filter((d) => d.course === course.id);
-  return `<div class="spread wrap"><h2>资料版本 · ${list.length}</h2>${button("reload", "刷新", "", "outline")}</div><div class="space"></div>${
-    list.length
-      ? `<div class="card">${list
-          .map(
-            (
-              d,
-            ) => `<div class="item stack"><div><div class="row wrap"><h3>${esc(d.title)} · v${d.ver}</h3><span class="pill ${d.state === "live" ? "green" : "amber"}">${titleState[d.state]}</span></div><small>${d.kind} · 资料 ID ${d.family.slice(0, 8)} · ${esc(d.source)}${d.tries ? " · 已尝试 " + d.tries + " 次" : ""}</small>${d.reason ? `<p>${esc(d.reason)}</p>` : ""}</div>
- <div class="row wrap">${["ready", "live"].includes(d.state) ? button("read", d.state === "ready" ? "预览与发布" : "查看原文", d.id, "outline") : ""}${d.state === "failed" ? button("process", "重新处理", d.id, "link") : ""}${d.state === "live" ? button("stop", "停用", d.id) : ""}${d.state !== "withdrawn" ? button("withdraw", "撤回", d.id, "danger") : ""}</div></div>`,
-          )
-          .join("")}</div>`
-      : empty("还没有上传资料")
-  }`;
+  const groups = kinds
+    .slice(0, 4)
+    .map((kind) => ({ kind, families: new Map() }));
+  for (const d of managed) {
+    if (d.course !== course.id) continue;
+    const group = groups.find((g) => g.kind === d.kind);
+    if (!group) continue;
+    if (!group.families.has(d.family)) group.families.set(d.family, []);
+    group.families.get(d.family).push(d);
+  }
+  const all = groups.reduce((n, g) => n + g.families.size, 0);
+  const categories = [
+    { kind: "", count: all },
+    ...groups.map((g) => ({ kind: g.kind, count: g.families.size })),
+  ];
+  const sections = groups.filter(
+    (g) => g.families.size && (!filter || filter === g.kind),
+  );
+  return `<div class="management-toolbar spread wrap"><div class="filters">${categories.map(({ kind, count }) => button("manage-kind", `${kindLabel(kind) || "全部"} · ${count}`, kind, kind === filter ? "active" : "")).join("")}</div>${button("reload", "刷新", "", "outline")}</div>
+  <div class="management stack">${sections.map(({ kind, families }) => `<section class="card" data-kind="${kind}"><h2 class="row">${icon({ 课件: "slides", 电子教材: "book", 作业: "note", 公开习题: "quiz" }[kind])}${kindLabel(kind)} <small>${families.size} 份</small></h2>${Array.from(families.values(), materialRow).join("")}</section>`).join("") || empty(filter ? "暂无" + kindLabel(filter) : "还没有上传资料", "点击「上传版本」添加课程资料。")}</div>`;
 }
 function feedback(items) {
   const list = items.filter((f) => f.course === course.id);
@@ -370,7 +571,7 @@ function feedback(items) {
     ? `<div class="card">${list
         .map((f) => {
           const d = (admin ? managed : docs).find((x) => x.id === f.doc);
-          return `<div class="item stack"><div class="row wrap"><span class="pill">${f.status}</span><small>${timing(f.updated)}</small>${d?.state === "live" || (d && !admin) ? button("read", esc(d.title) + " · v" + d.ver + " →", f.doc + ":" + f.page, "link") : "历史引用"}</div><p>${esc(f.comment)}</p>${f.reply ? `<p class="quote">处理意见　${esc(f.reply)}</p>` : ""}<div>${admin ? button("resolve", "填写处理意见", f.id, "outline") : button("task", "回看问题", f.task, "link")}</div></div>`;
+          return `<div class="item stack"><div class="row wrap"><span class="pill">${f.status}</span><small>${f.id.startsWith("demo") ? "模拟记录 · " : ""}${timing(f.updated)}</small>${d?.state === "live" || (d && !admin) ? button("read", esc(d.title) + " · v" + d.ver + " →", f.doc + ":" + f.page, "link") : "历史引用"}</div><p>${esc(f.comment)}</p>${f.reply ? `<p class="quote">处理意见　${esc(f.reply)}</p>` : ""}<div>${admin ? button("resolve", "填写处理意见", f.id, "outline") : button("task", "回看问题", f.task, "link")}</div></div>`;
         })
         .join("")}</div>`
     : empty(
@@ -443,7 +644,7 @@ async function ask(q, mode, parent) {
   await show();
   toAnswer();
 }
-async function action(a, id) {
+async function action(a, id, trigger) {
   switch (a) {
     case "account":
       return login(id);
@@ -470,11 +671,39 @@ async function action(a, id) {
       }
       result = null;
       return show(id);
+    case "manage-kind":
+      filter = id;
+      return show("资料管理");
+    case "versions": {
+      const target = document.getElementById(
+        trigger.getAttribute("aria-controls"),
+      );
+      target.hidden = !target.hidden;
+      trigger.setAttribute("aria-expanded", String(!target.hidden));
+      return;
+    }
     case "kind":
       filter = id;
       return show("课程资料");
     case "reload":
       return reload();
+    case "remove-course": {
+      const selected = courses.find((c) => c.id === id && c.can_delete);
+      if (!selected || admin) return;
+      const expected = docs
+        .filter((d) => d.course === id)
+        .map((d) => d.id)
+        .sort();
+      modal(
+        "删除课程",
+        `<form class="stack" id="remove-course" data-key="${esc(id)}" data-expected="${esc(JSON.stringify(expected))}">
+        <p>确定删除<strong>${esc(terms[selected.term - 1])} · ${esc(selected.name)}</strong>吗？</p>
+        <p class="muted">${expected.length ? "本课程的 " + expected.length + " 份资料（含笔记）、" : "本课程的"}问答、复习讲义和自测记录将一并删除，无法恢复。${expected.length ? "其他课程中引用这些资料的回答也将失效。" : ""}</p>
+        <div class="row">${button("close", "取消", "", "outline")}<button class="confirm-delete" type="submit">确认删除</button></div></form>`,
+      );
+      $("#remove-course [data-do=close]").focus();
+      return;
+    }
     case "add":
       return modal(
         "添加课程",
@@ -484,6 +713,7 @@ async function action(a, id) {
       return upload(false);
     case "note":
       return upload(true);
+    case "source":
     case "read":
       return read(id);
     case "bookmark":
@@ -510,13 +740,51 @@ async function action(a, id) {
       result = null;
       await show("学习首页");
       return toAnswer();
-    case "pin":
-      await api("qa/pin/" + task.id, { pinned: !task.pinned });
-      task.pinned = !task.pinned;
-      $("[data-do=pin]").textContent = task.pinned
-        ? "取消复习标记"
-        : "标为复习要点";
+    case "focus":
+      return editFocus(id);
+    case "participate":
+      await api("study/participation/" + course.id, { enabled: id === "on" });
+      return show();
+    case "class-mode":
+      $("#page").innerHTML = classView(classData, id === "live");
       return;
+    case "explore":
+      $("#page").innerHTML = graphView(conceptData, id, true);
+      return;
+    case "concept":
+      $("#page").innerHTML = graphView(conceptData, id, !!conceptData.syllabus);
+      return;
+    case "topic-search":
+      task = result = null;
+      await show("学习首页");
+      $("#ask textarea").value = id;
+      return ask(id, "search");
+    case "retry-quiz": {
+      const [key, index] = id.split(":");
+      task = await api("qa/task/" + key);
+      result = null;
+      await show("学习首页");
+      const field = document.querySelector(
+        '#quiz [name="a' + Number(index) + '"]',
+      );
+      if (field) {
+        field.focus();
+        field.scrollIntoView({ block: "center" });
+      }
+      return;
+    }
+    case "coach": {
+      const target = $("#coach-result");
+      target.textContent = "正在结合错题和原文整理建议…";
+      try {
+        const r = await api("study/coach/" + course.id, {});
+        target.textContent =
+          (r.ai ? "本机 AI · " : "复习提示 · ") + r.source + "\n" + r.tip;
+      } catch (err) {
+        target.textContent = err.message;
+      }
+      return;
+    }
     case "jump":
       $("#practice")?.scrollIntoView();
       return;
@@ -572,13 +840,16 @@ async function action(a, id) {
         "资料将永久删除，相关回答及练习也将失效。",
       );
     case "withdraw":
-    case "stop":
+    case "stop": {
+      const target = managed.find((d) => d.id === id && d.course === course.id);
+      if (!target) throw Error("请刷新后重新选择版本");
       return confirmForm(
         a,
         id,
         a === "stop" ? "停用" : "撤回",
-        `<p>${a === "stop" ? "停止新检索，历史引用保留受限快照。" : "撤回后原文及相关历史回答将被屏蔽并清理，操作不可逆。"}</p><label>原因<textarea required name="reason" maxlength="200"></textarea></label>`,
+        `<p><strong>${esc(target.title)} · v${target.ver}</strong>　${kindLabel(target.kind)}</p><p>${a === "stop" ? "停止新检索，历史引用保留受限快照。" : "撤回后原文及相关历史回答将被屏蔽并清理，操作不可逆。"}</p><label>原因<textarea required name="reason" maxlength="200"></textarea></label>`,
       );
+    }
   }
 }
 async function submit(f, btn) {
@@ -600,6 +871,27 @@ async function submit(f, btn) {
       $("#practice").scrollIntoView();
       return;
     }
+    case "remove-course": {
+      const id = f.dataset.key;
+      const current = course?.id;
+      await api("catalog/courses/" + id + "/delete", {
+        confirm: true,
+        expected: JSON.parse(f.dataset.expected),
+      });
+      dialog.close();
+      dialog.innerHTML = "";
+      try {
+        localStorage.removeItem(user + "-" + id);
+      } catch {}
+      await refresh();
+      if (!courses.some((c) => c.id === current)) await choose();
+      else {
+        if (task?.refs?.some((r) => r.course === id)) task = result = null;
+        await show();
+      }
+      toast("课程已删除");
+      return;
+    }
     case "add": {
       const r = await api("catalog/courses", {
         term: +data.term,
@@ -610,6 +902,13 @@ async function submit(f, btn) {
       await refresh();
       return choose(r.id);
     }
+    case "teacher-focus":
+      await api("catalog/focus/" + f.dataset.key, {
+        ...data,
+        page: +data.page,
+        action: btn?.value || "save",
+      });
+      break;
     case "publish":
       await api("catalog/change/" + f.dataset.key, {
         action: "publish",
@@ -634,6 +933,10 @@ async function submit(f, btn) {
         file: encoded,
         course: course.id,
       });
+      if (admin) {
+        filter = data.kind;
+        tab = "资料管理";
+      }
       if (r.reason) {
         if (admin) await reload();
         throw Error(r.reason);
@@ -674,7 +977,7 @@ document.addEventListener("click", async (e) => {
   if (!b) return;
   b.disabled = true;
   try {
-    await action(b.dataset.do, b.dataset.id);
+    await action(b.dataset.do, b.dataset.id, b);
   } catch (e) {
     error(e);
   } finally {
@@ -700,6 +1003,12 @@ document.addEventListener("change", (e) => {
     term = +value;
     choose().catch(error);
   }
+  if (id === "concept-select")
+    $("#page").innerHTML = graphView(
+      conceptData,
+      value,
+      !!conceptData.syllabus,
+    );
   if (id === "chapters" && value !== "")
     $("#section" + value)?.scrollIntoView();
 });

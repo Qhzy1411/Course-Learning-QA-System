@@ -1,0 +1,5 @@
+公开示例模式
+当前使用公开示例库。
+课程知行已启动 http://127.0.0.1:19750 按 Ctrl+C 关闭
+single n=100 users=10 cold=0.048 median=0.038 p95=0.160 failed=0
+cross n=100 users=10 cold=0.020 median=0.038 p95=0.123 failed=0

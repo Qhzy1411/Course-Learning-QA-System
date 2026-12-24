@@ -25,6 +25,7 @@ def main():
 
         for k in PASSWORD_KEYS:
             os.environ[k] = secrets.token_urlsafe(18)
+        os.environ["ATLAS_SHOWCASE"] = "1" if "--showcase" in sys.argv else "0"
         from start import cluster
 
         key = ""
@@ -74,6 +75,7 @@ def main():
                 for course, q in [
                     ("cc", "容器编排和操作系统的资源调度有什么联系？"),
                     ("se", "什么是边界值分析？"),
+                    ("se", "需求分析包括哪些内容？"),
                     (
                         "ds",
                         "队列有什么特点？"
@@ -130,6 +132,8 @@ def main():
                     sum(not ok for _, ok in times),
                 )
             if "--browser" in sys.argv:
+                if "--model" in sys.argv:
+                    os.environ["CHECK_COACH"] = "1"
                 Path("local").mkdir(exist_ok=True)
                 subprocess.run(
                     [

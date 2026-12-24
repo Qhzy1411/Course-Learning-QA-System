@@ -51,16 +51,39 @@ def owned(c, key):
     return d
 
 
+def personal_courses(c):
+    # Creation events also identify courses added before deletion was available.
+    if g.role != "student":
+        return set()
+    return {
+        r[0]
+        for r in c.execute(
+            """
+        SELECT m.course FROM members m
+        JOIN events e ON e.doc=m.course AND e.actor=m.user AND e.action='course'
+        WHERE m.user=?
+        AND NOT EXISTS (SELECT 1 FROM members other WHERE other.course=m.course AND other.user<>m.user)
+        AND NOT EXISTS (SELECT 1 FROM docs d WHERE d.course=m.course AND d.owner<>m.user)
+    """,
+            (g.user,),
+        )
+    }
+
+
 @app.get("/courses")
 def courses():
     with db("catalog") as c:
+        personal = personal_courses(c)
+        items = rows(
+            c,
+            "SELECT k.* FROM courses k JOIN members m ON k.id=m.course WHERE user=? ORDER BY term DESC,seq,name",
+            g.user,
+        )
+        for item in items:
+            item["can_delete"] = item["id"] in personal
         return {
             "terms": lib.TERMS,
-            "courses": rows(
-                c,
-                "SELECT k.* FROM courses k JOIN members m ON k.id=m.course WHERE user=? ORDER BY term DESC,seq,name",
-                g.user,
-            ),
+            "courses": items,
             "docs": lib.valid(c, g.user),
         }
 
@@ -88,6 +111,42 @@ def add():
     return {"id": key}
 
 
+@app.post("/courses/<key>/delete")
+def delete_course(key):
+    student()
+    data = body()
+    require(data.get("confirm") is True, "请先确认删除课程", 400)
+    with db("catalog", True) as c:
+        lib.membership(c, g.user, key)
+        require(key in personal_courses(c), "只能删除自己添加的个人课程")
+        documents = rows(c, "SELECT id,state FROM docs WHERE course=? ORDER BY id", key)
+        current = [d["id"] for d in documents if d["state"] == "live"]
+        require(
+            data.get("expected") == current
+            and all(d["state"] in ("live", "withdrawn") for d in documents),
+            "课程资料发生变化，请刷新后重新确认",
+            409,
+        )
+        for d in documents:
+            doc = d["id"]
+            lib.remove(c, doc)
+            c.execute("DELETE FROM attempts WHERE doc=?", (doc,))
+            c.execute("DELETE FROM previews WHERE doc=?", (doc,))
+            # References in other courses must expire as well.
+            for target in ("qa", "study"):
+                delivery.enqueue(c, target, doc)
+        c.execute(
+            "DELETE FROM lesson_order WHERE family IN (SELECT family FROM docs WHERE course=?)",
+            (key,),
+        )
+        c.execute("DELETE FROM docs WHERE course=?", (key,))
+        c.execute("DELETE FROM members WHERE course=?", (key,))
+        c.execute("DELETE FROM courses WHERE id=?", (key,))
+        delivery.enqueue(c, "qa", "course:" + key)
+        audit(c, key, "delete_course")
+    return {"ok": True}
+
+
 @app.get("/read/<key>")
 def read(key):
     with db("catalog", g.role == "admin") as c:
@@ -103,7 +162,7 @@ def read(key):
             "pages": page_order(
                 rows(
                     c,
-                    "SELECT p.id,loc,body,v.format AS visual,s.kind AS problem FROM pages p LEFT JOIN solutions s ON s.page=p.id LEFT JOIN visuals v ON v.page=p.id WHERE p.doc=? ORDER BY p.id",
+                    "SELECT p.id,loc,body,v.format AS visual,s.kind AS problem,CASE WHEN EXISTS(SELECT 1 FROM docs note_doc WHERE note_doc.id=p.doc AND note_doc.source='知行 · 自编概念与应用练习') THEN r.summary END AS concept_note FROM pages p LEFT JOIN review_cards r ON r.page=p.id LEFT JOIN solutions s ON s.page=p.id LEFT JOIN visuals v ON v.page=p.id WHERE p.doc=? ORDER BY p.id",
                     key,
                 ),
                 d["ext"],
@@ -151,8 +210,9 @@ def manage():
             "docs": lib.arrange(
                 rows(
                     c,
-                    """SELECT d.id,d.title,d.course,d.kind,d.family,d.ver,d.source,d.state,d.reason,o.chapter,o.part,
+                    """SELECT d.id,d.title,d.course,d.kind,d.family,d.ver,d.source,d.state,d.reason,d.ext,d.created,o.chapter,o.part,
   (SELECT id FROM docs WHERE family=d.family AND state='live') AS current,
+  (SELECT count(*) FROM teaching_focus f JOIN pages p ON p.id=f.page WHERE p.doc=d.id) AS focus_count,
   (SELECT count(*) FROM attempts WHERE doc=d.id) AS tries FROM docs d LEFT JOIN lesson_order o ON o.family=d.family JOIN members m ON d.course=m.course
   WHERE m.user=? AND d.owner=''""",
                     g.user,
@@ -302,6 +362,31 @@ def change(key):
     return {"ok": True}
 
 
+@app.get("/graph/<course>")
+def graph(course):
+    from .concepts import graph as build
+
+    with db("catalog") as c:
+        current = lib.membership(c, g.user, course)
+        return build(c, lib.valid(c, g.user), course, current["term"])
+
+
+@app.get("/internal/practice/<course>")
+def course_work(course):
+    with db("catalog") as c:
+        lib.membership(c, g.user, course)
+        return {
+            "items": rows(
+                c,
+                """SELECT d.id,d.title,d.ver,p.id page,p.loc,p.body,s.answer,s.explanation
+            FROM docs d JOIN pages p ON p.doc=d.id JOIN solutions s ON s.page=p.id
+            WHERE d.owner='' AND d.state='live' AND d.course=? AND d.kind IN ('作业','公开习题')
+            ORDER BY d.id,p.id""",
+                course,
+            )
+        }
+
+
 @app.post("/search")
 def search():
     student()
@@ -323,37 +408,95 @@ def check():
         )
         return {
             "stamp": lib.stamp(live),
+            "courses": [
+                row[0]
+                for row in c.execute(
+                    "SELECT course FROM members WHERE user=?", (g.user,)
+                )
+            ],
             "states": {d["id"]: d["state"] for d in readable},
         }
 
 
+@app.route("/focus/<key>", methods=["GET", "POST"])
+def focus(key):
+    from flask import request
+
+    admin()
+    write = request.method == "POST"
+    with db("catalog", write) as c:
+        d = owned(c, key)
+        require(
+            not d["owner"] and d["state"] == "live",
+            "请在当前发布的共享资料中划重点",
+            409,
+        )
+        if not write:
+            pages = rows(
+                c,
+                """SELECT p.id,p.loc,substr(p.body,1,380) AS excerpt,r.prompt,r.summary,
+                f.prompt AS focus,f.summary AS explanation,f.sample FROM pages p
+                LEFT JOIN review_cards r ON r.page=p.id LEFT JOIN teaching_focus f ON f.page=p.id
+                WHERE p.doc=? ORDER BY p.id""",
+                key,
+            )
+            return dict(
+                title=d["title"], ver=d["ver"], pages=page_order(pages, d["ext"])
+            )
+        data = body()
+        page = data.get("page")
+        require(
+            type(page) is int
+            and c.execute(
+                "SELECT 1 FROM pages WHERE doc=? AND id=?", (key, page)
+            ).fetchone(),
+            "请选择本版本中的页面",
+            400,
+        )
+        if data.get("action") == "remove":
+            c.execute("DELETE FROM teaching_focus WHERE page=?", (page,))
+            audit(c, key, "remove_focus", str(page))
+        else:
+            require(data.get("action") == "save", "请选择操作", 400)
+            prompt = field(data, "prompt", 180).strip()
+            summary = field(data, "summary", 2000).strip()
+            require(prompt and summary, "请填写问题和讲解", 400)
+            c.execute(
+                "INSERT OR REPLACE INTO teaching_focus VALUES(?,?,?,?,?,?)",
+                (page, prompt, summary, g.user, now(), 0),
+            )
+            audit(c, key, "save_focus", str(page))
+        return {"ok": True}
+
+
 @app.get("/outline/<key>")
+@app.post("/internal/outline/<key>")
 def outline(key):
+    from flask import request
+    from .revision import select_cards
+
     student()
+    signals = body()["signals"] if request.method == "POST" else []
     with db("catalog") as c:
         lib.membership(c, g.user, key)
-        docs = [
-            d
-            for d in lib.valid(c, g.user)
-            if d["course"] == key
-            and d["kind"] in ("课件", "电子教材", "笔记", "公开习题")
-        ]
-        for d in docs:
-            ps = rows(
+        docs = []
+        for d in lib.valid(c, g.user):
+            if d["course"] != key:
+                continue
+            pages = rows(
                 c,
-                "SELECT p.id,p.loc,substr(p.body,1,1200) AS text,r.prompt,r.summary FROM pages p LEFT JOIN review_cards r ON r.page=p.id WHERE p.doc=? ORDER BY p.id",
+                """SELECT p.id,p.loc,CASE WHEN ? THEN substr(p.body,1,2400) END AS text,
+              r.prompt,r.summary,f.prompt AS focus,f.summary AS explanation,f.sample
+              FROM pages p LEFT JOIN review_cards r ON r.page=p.id
+              LEFT JOIN teaching_focus f ON f.page=p.id
+              WHERE p.doc=? AND (? OR f.page IS NOT NULL OR r.page IS NOT NULL)
+              ORDER BY p.id""",
+                d["kind"] == "笔记",
                 d["id"],
+                d["kind"] == "笔记",
             )
-            from .practice import outline
-
-            d["outline"] = outline(
-                [
-                    p
-                    for p in page_order(ps, d["ext"])
-                    if d["kind"] != "公开习题" or p["prompt"]
-                ]
-            )
-        return {"docs": [d for d in docs if d["outline"] or d["kind"] != "公开习题"]}
+            docs.append((d, page_order(pages, d["ext"])))
+    return {"docs": select_cards(docs, signals)}
 
 
 if __name__ == "__main__":
@@ -365,6 +508,12 @@ if __name__ == "__main__":
         c.execute(
             "UPDATE docs SET state='withdrawn',raw=NULL WHERE state IN ('processing','pending') AND owner!=''"
         )
+    from .demo import register
+
+    register(app, "catalog")
+    from . import semantic
+
+    semantic.start()
     rendering.start()
     delivery.start(app)
     run(app)
