@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 218" fill="none">
+<defs>
+<linearGradient id="b" x2=".9" y2="1"><stop stop-color="#96dfff"/><stop offset=".5" stop-color="#499cff"/><stop offset="1" stop-color="#3157e8"/></linearGradient>
+<linearGradient id="c" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#bbd6ff"/></linearGradient>
+<linearGradient id="d" x2=".6" y2=".9"><stop stop-color="#3d61ef"/><stop offset="1" stop-color="#182fac"/></linearGradient>
+<filter id="s" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
+<path id="cover" d="M68 102Q60 98 69 93L175 42Q185 37 196 42L286 83Q296 88 287 94L177 147Q167 152 158 147Z"/>
+<path id="edge" d="M65 97V109Q65 112 70 115L158 160Q167 165 177 160L291 104V89L168 145Z"/>
+</defs>
+<ellipse cx="178" cy="162" rx="94" ry="19" fill="#507afa" opacity=".22" filter="url(#s)"/>
+<ellipse cx="168" cy="119" rx="159" ry="43" transform="rotate(-17 168 119)" stroke="#83aaf7" stroke-dasharray="4 5"/>
+<g transform="translate(0 18)"><use href="#edge" fill="url(#d)"/><use href="#cover" fill="url(#b)"/></g>
+<use href="#edge" fill="url(#c)"/><use href="#cover" fill="#fff" stroke="#bddbff"/>
+<g transform="translate(0 -16)"><use href="#edge" fill="url(#d)"/><use href="#cover" fill="url(#b)" stroke="#9bd5ff" stroke-width="2"/></g>
+<path d="M132 75l39-19 48 21-39 20zM132 75v12l48 22 39-20V77M180 97v12" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M91 129v23l14-1 11 14v-23" fill="#58dacc"/><g fill="#4278fc"><circle cx="53" cy="107" r="5"/><circle cx="296" cy="130" r="6"/><path d="M257 7q1 19 19 19-18 1-19 20-1-19-19-20 18 0 19-19M87 42q0 11 11 11-11 1-11 12-1-11-12-12 11 0 12-11"/></g><circle cx="45" cy="157" r="5" fill="#25bdb1"/></svg>
