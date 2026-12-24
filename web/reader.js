@@ -37,12 +37,6 @@ function openBook(d, contents, isSlides) {
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
-function markup(text) {
-  // Escape first. Links, embedded HTML and active content never run.
-  return esc(text)
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/\x60([^\x60]+)\x60/g, "<code>$1</code>");
-}
 function paragraphs(pages, kind, page) {
   let inCode = false;
   const question = ["作业", "公开习题"].includes(kind);
@@ -173,7 +167,7 @@ function flip(index) {
   $("[data-reader=forward]").disabled = turn === reading.pages.length - 1;
   $("[data-reader=text]").textContent = transcript ? "原版" : "文字";
   if (transcript || !p.visual) {
-    canvas.innerHTML = `<article class="sheet focus"><div class="edition">${esc(p.loc)} · ${p.visual ? "页内文字" : "文字预览"}</div><p>${esc(p.body) || "本页为图片，请切换到原版。"}</p></article>`;
+    canvas.innerHTML = `<article class="sheet focus"><div class="edition">${esc(p.loc)} · ${p.visual ? "页内文字" : "文字预览"}</div><p>${markup(p.body) || "本页为图片，请切换到原版。"}</p></article>`;
   } else {
     canvas.innerHTML = `<div class="slide-frame"><img class="slide focus" alt="${esc(p.loc)}" draggable="false"></div>`;
     const img = $(".slide");
@@ -262,8 +256,8 @@ function showExercises(d, page) {
               : `你选了 ${esc(value)}`
             : "";
         result.innerHTML = `<div class="spread"><strong>参考答案</strong><small>${feedback}</small></div>
-       ${choice ? `<p class="key">${esc(choice)}</p>` : studyAnswer(s.answer)}
-       <strong>简要讲解</strong><p>${esc(s.explanation)}</p>`;
+       ${choice ? `<p class="key">${markup(choice)}</p>` : studyAnswer(s.answer)}
+       <strong>简要讲解</strong><p>${markup(s.explanation)}</p>`;
         result.hidden = false;
         reveal.textContent = "收起参考答案";
         reveal.setAttribute("aria-expanded", "true");

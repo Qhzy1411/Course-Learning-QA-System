@@ -10,6 +10,21 @@ const esc = (s) =>
         c
       ],
   );
+// Escape untrusted content before adding a small set of inert inline tags.
+function markup(text, plain = false) {
+  return esc(text)
+    .replace(/^ {0,3}#{1,6}[ \t]+(?=\S)/gm, "")
+    .replace(/^ {0,3}[-*+][ \t]+(?=[\u3400-\u9fff])/gm, "• ")
+    .replace(
+      /\x60([^\x60\n]+)\x60|(?<![\w*])\*\*(?![\s*])([^*\n]*?[^\s*\n])\*\*(?![\w*])/g,
+      (_, code, bold) => {
+        if (plain) return code ?? bold;
+        return code !== undefined
+          ? "<code>" + code + "</code>"
+          : "<strong>" + bold + "</strong>";
+      },
+    );
+}
 const icons = {
   course: "M4 5h6l2 2h9v13H3V5zM3 10h18",
   cloud: "M7 19a5 5 0 1 1 0-10 6 6 0 0 1 12 2 4 4 0 1 1 0 8z",
@@ -34,7 +49,10 @@ const button = (a, text, id = "", cls = "") =>
   `<button type="button" class="${cls}" data-do="${a}" data-id="${esc(id)}">${text}</button>`;
 const select = (arr, v) =>
   arr
-    .map((x) => `<option ${x === v ? "selected" : ""}>${esc(x)}</option>`)
+    .map(
+      (x) =>
+        `<option value="${esc(x)}" ${x === v ? "selected" : ""}>${markup(x, true)}</option>`,
+    )
     .join("");
 const brand =
   '<div class="brand"><img alt="" src="/mark.svg">知行<span>课程学习空间</span></div>';
@@ -266,21 +284,21 @@ function library() {
 function answer() {
   const t = task,
     live = t.state === "answered" && !t.stale;
-  const cite = esc(t.answer).replace(/\[(\d+)\]/g, (s, n) =>
+  const cite = markup(t.answer).replace(/\[(\d+)\]/g, (s, n) =>
     button("cite", s, n, "cite"),
   );
   return `<div class="spread space wrap"><h2 class="question">${esc(t.question)}</h2>${button("clear", "收起结果", "", "link")}</div>
  <div class="card stack"><div class="spread wrap"><strong>${esc(stateText[t.state] || "任务中断，请重试")}</strong>${t.stale ? '<span class="pill amber">已停用 · 历史快照</span>' : ""}</div>
  ${cite ? `<div class="answer">${cite}</div>` : ""}
  <div class="row wrap">${live ? button("jump", "开始自测 · 5 题", "", "primary") + button("pin", t.pinned ? "取消复习标记" : "标为复习要点", "", "outline") + button("follow", "继续追问", "", "outline") : ""}${!["withdrawn", "running"].includes(t.state) ? button("retry", live ? "重新回答" : t.state === "found" ? "根据原文回答" : "重新查询", "", "link") : ""}</div></div>
- ${t.refs.length ? `<h2 class="space">原文依据 · ${t.refs.length}</h2><div class="card">${t.refs.map((r, i) => `<div id="ref${i + 1}" class="item"><div class="row wrap"><span class="pill ${r.course === course.id ? "" : "green"}">${terms[r.term - 1]} · ${esc(r.name)}</span><small>${r.course === course.id ? "主课" : "关联原理"}${r.owner ? " · 个人资料" : ""}${r.state === "stopped" ? " · 已停用快照" : ""}</small></div><h3>[${i + 1}] ${esc(r.title)} · v${r.ver} · ${esc(r.loc)}</h3><div class="quote">${esc(r.text)}</div><div class="row wrap">${r.state === "live" ? button("read", "打开原页", r.id + ":" + r.page, "link") : ""}${!r.owner ? button("feedback", "反馈这条引用", r.page) : ""}</div></div>`).join("")}</div>` : ""}
+ ${t.refs.length ? `<h2 class="space">原文依据 · ${t.refs.length}</h2><div class="card">${t.refs.map((r, i) => `<div id="ref${i + 1}" class="item"><div class="row wrap"><span class="pill ${r.course === course.id ? "" : "green"}">${terms[r.term - 1]} · ${esc(r.name)}</span><small>${r.course === course.id ? "主课" : "关联原理"}${r.owner ? " · 个人资料" : ""}${r.state === "stopped" ? " · 已停用快照" : ""}</small></div><h3>[${i + 1}] ${esc(r.title)} · v${r.ver} · ${esc(r.loc)}</h3><div class="quote">${markup(r.text)}</div><div class="row wrap">${r.state === "live" ? button("read", "打开原页", r.id + ":" + r.page, "link") : ""}${!r.owner ? button("feedback", "反馈这条引用", r.page) : ""}</div></div>`).join("")}</div>` : ""}
  ${live ? `<div id="practice" class="space">${result ? quizResult(result) : "正在整理五道题…"}</div>` : ""}`;
 }
 function quizForm(q) {
-  return `<form class="card stack" id="quiz"><h2>随堂自测 · 5 题</h2><small>先作答，再对照原文。留空可跳过。</small>${q.items.map((x, i) => `<label>${i + 1}. ${x.kind} · ${esc(x.title)}${x.choices.length ? `<select name="a${i}"><option value="">请选择</option>${select(x.choices)}</select>` : `<textarea name="a${i}" rows="${i === 1 ? 1 : 2}" maxlength="1000"></textarea>`}</label>`).join("")}<button class="primary">提交并查看解析</button></form>`;
+  return `<form class="card stack" id="quiz"><h2>随堂自测 · 5 题</h2><small>先作答，再对照原文。留空可跳过。</small>${q.items.map((x, i) => `<label><span>${i + 1}. ${esc(x.kind)} · ${markup(x.title)}</span>${x.choices.length ? `<select name="a${i}"><option value="">请选择</option>${select(x.choices)}</select>` : `<textarea name="a${i}" rows="${i === 1 ? 1 : 2}" maxlength="1000"></textarea>`}</label>`).join("")}<button class="primary">提交并查看解析</button></form>`;
 }
 function quizResult(q) {
-  return `<div class="card stack"><div class="spread"><h2>自测解析</h2>${button("again", "再练一次", "", "outline")}</div>${q.items.map((x, i) => `<div class="item stack"><h3>${i + 1}. ${esc(x.title)}</h3><div>你的回答 · ${esc(q.answers[i]) || "跳过"}　<span class="pill ${q.grades[i] === "掌握" ? "green" : "amber"}">${q.grades[i]}</span></div><p>${i < 2 ? "正确答案" : "参考要点"}　${esc(x.answer)}</p><div class="row wrap">${button("cite", "核对原文", task.refs.findIndex((r) => r.page === x.page) + 1, "link")}${i >= 2 && q.grades[i] !== "跳过" ? ["掌握", "复习"].map((g) => button("grade", "自评 · " + g, i + ":" + g, "outline")).join("") : ""}</div></div>`).join("")}</div>`;
+  return `<div class="card stack"><div class="spread"><h2>自测解析</h2>${button("again", "再练一次", "", "outline")}</div>${q.items.map((x, i) => `<div class="item stack"><h3>${i + 1}. ${markup(x.title)}</h3><div>你的回答 · ${(x.choices?.length ? markup(q.answers[i]) : esc(q.answers[i])) || "跳过"}　<span class="pill ${q.grades[i] === "掌握" ? "green" : "amber"}">${q.grades[i]}</span></div><p>${i < 2 ? "正确答案" : "参考要点"}　${markup(x.answer)}</p><div class="row wrap">${button("cite", "核对原文", task.refs.findIndex((r) => r.page === x.page) + 1, "link")}${i >= 2 && q.grades[i] !== "跳过" ? ["掌握", "复习"].map((g) => button("grade", "自评 · " + g, i + ":" + g, "outline")).join("") : ""}</div></div>`).join("")}</div>`;
 }
 function historyList(items) {
   return items.length
@@ -293,7 +311,7 @@ function studyAnswer(text) {
     .trim()
     .split(/\n+/)
     .filter(Boolean);
-  return `<div class="study-answer">${lines.map((line, i) => `<p>${i === 0 ? "<strong>答：</strong>" : ""}${esc(line)}</p>`).join("")}</div>`;
+  return `<div class="study-answer">${lines.map((line, i) => `<p>${i === 0 ? "<strong>答：</strong>" : ""}${markup(line)}</p>`).join("")}</div>`;
 }
 function lessonLabel(d) {
   return d.chapter && d.kind === "课件" ? "第 " + d.chapter + " 章 · " : "";
@@ -316,7 +334,7 @@ function guide(data) {
       groups.delete(s.id);
       return `<section id="section${i}" class="card stack"><div class="spread wrap"><h3>${lessonLabel(s)}${esc(s.title)} · v${s.ver}</h3>${button("read", "阅读资料 →", s.id, "link")}</div>
   ${qs.length ? `<div><span class="pill green">我的问题与练习</span>${qs.map(recall).join("")}</div>` : ""}
-  <div>${s.outline.length ? "" : "<small>可打开原页阅读，针对这份资料的个人问答会归入本节。</small>"}${s.outline.map((p, j) => `<details class="item recall" ${j === 0 ? "open" : ""}><summary>${j + 1}. ${esc(p.prompt)}</summary>${studyAnswer(p.summary)}${button("read", s.kind === "公开习题" ? "做一道练习 →" : "查看" + esc(p.loc), s.id + ":" + p.id, "link")}</details>`).join("")}</div></section>`;
+  <div>${s.outline.length ? "" : "<small>可打开原页阅读，针对这份资料的个人问答会归入本节。</small>"}${s.outline.map((p, j) => `<details class="item recall" ${j === 0 ? "open" : ""}><summary>${j + 1}. ${markup(p.prompt)}</summary>${studyAnswer(p.summary)}${button("read", s.kind === "公开习题" ? "做一道练习 →" : "查看" + esc(p.loc), s.id + ":" + p.id, "link")}</details>`).join("")}</div></section>`;
     })
     .join("");
   return `<div class="stack"><div class="panel stack"><h2>${esc(course.name)} · 期末讲义</h2><p>${data.sections.length} 份资料　${data.items.length} 条问答　${data.items.filter((x) => x.pinned).length} 个复习标记</p>

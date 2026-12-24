@@ -27,6 +27,61 @@ const assert = require("node:assert/strict");
   try {
     await p.goto(process.argv[2]);
     await p.waitForSelector("#login");
+    const example = await p.evaluate(() => {
+      const box = document.createElement("div");
+      const source = "**第一份资料**";
+      const items = [
+        {
+          kind: "选择",
+          title:
+            "以下哪份资料是这段引文的出处？「需求分析与描述内容（**多维度**）」",
+          choices: [source],
+          answer: source,
+          page: 1,
+        },
+        {
+          kind: "填空",
+          title: "按原文补全关键内容。____与描述内容（**多维度**）",
+          choices: [],
+          answer: "**需求分析**",
+          page: 1,
+        },
+      ];
+      box.innerHTML = quizForm({ items });
+      const prompts = box.textContent;
+      const strong = box.querySelectorAll("label>span strong").length;
+      const option = box.querySelectorAll("option")[1];
+      const old = task;
+      task = { refs: [{ page: 1 }] };
+      box.innerHTML = quizResult({
+        items,
+        answers: [source, ""],
+        grades: ["掌握", "跳过"],
+      });
+      task = old;
+      const result = box.textContent;
+      box.innerHTML = studyAnswer(
+        "**关键概念** <img src=x> \`a**b**c\` 2**3**4",
+      );
+      return {
+        prompts,
+        strong,
+        result,
+        label: option.textContent,
+        value: option.value,
+        safe: !box.querySelector("img"),
+        body: box.textContent,
+      };
+    });
+    assert.equal(example.strong, 2);
+    assert.equal(example.label, "第一份资料");
+    assert.equal(example.value, "**第一份资料**");
+    assert(!example.prompts.includes("**") && !example.result.includes("**"));
+    assert(example.prompts.includes("____与描述内容（多维度）"));
+    assert(
+      example.safe &&
+        example.body.includes("关键概念 <img src=x> a**b**c 2**3**4"),
+    );
     await shot("login");
     await p.fill(
       "#login [name=password]",
