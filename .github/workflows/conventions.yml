@@ -1,0 +1,62 @@
+name: 提交与 PR 标题检查
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-titles:
+    name: 检查提交与 PR 标题
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出 PR 提交
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 验证标题格式
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          import subprocess
+          import sys
+
+          allowed_types = "feat|fix|docs|style|refactor|test|chore|perf"
+          title_pattern = re.compile(rf"^({allowed_types}): .+$")
+          chinese_pattern = re.compile(r"[\u3400-\u9fff]")
+
+          def valid_title(value):
+              if not title_pattern.fullmatch(value):
+                  return False
+              description = value.split(": ", 1)[1]
+              return chinese_pattern.search(description) is not None
+
+          errors = []
+          pr_title = os.environ["PR_TITLE"]
+          if not valid_title(pr_title):
+              errors.append(f"PR 标题不符合 `type: 中文说明` 格式：{pr_title}")
+
+          revision_range = f"{os.environ['BASE_SHA']}..{os.environ['HEAD_SHA']}"
+          subjects = subprocess.check_output(
+              ["git", "log", "--no-merges", "--format=%s", revision_range],
+              text=True,
+          ).splitlines()
+          for subject in subjects:
+              if not valid_title(subject):
+                  errors.append(f"commit 标题不符合 `type: 中文说明` 格式：{subject}")
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+
+          print(f"PR 标题和 {len(subjects)} 个 commit 标题均符合规范。")
+          PY
