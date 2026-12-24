@@ -71,11 +71,18 @@ class Breaker:
             self.failures = 0
             self.blocked = 0
         answer = answer.replace("【", "[").replace("】", "]")
+        answer = re.sub(r"([。！？])\s*((?:\[\d+\])+)", r"\2\1", answer)
+
         ids = re.findall(r"\[(\d+)\]", answer)
         if not answer or "依据不足" in answer:
             return "missing", ""
         if (
             not ids
+            or any(
+                not re.search(r"\[\d+\]", line)
+                for line in re.split(r"[。！？\n]+", answer)
+                if line.strip(" -；，、")
+            )
             or any(not 1 <= int(i) <= len(refs) for i in ids)
             or re.search(r"<[^>]+>|https?://", answer)
         ):
@@ -180,7 +187,7 @@ def compare_sources(q, refs):
             left, right = excerpt(a["text"]), excerpt(b["text"])
             if min(len(left), len(right)) < 8:
                 continue
-            return f"两门课都涉及“{word}”，但各自讨论的对象需要分开看。\n{a['name']}：{left}。[{i}]\n{b['name']}：{right}。[{j}]\n这些材料支持从“{word}”的角度对照，尚不足以判断两者的具体实现是否相同。[{i}][{j}]"
+            return f"两门课都涉及“{word}”，但各自讨论的对象需要分开看[{i}][{j}]。\n{a['name']}：{left}。[{i}]\n{b['name']}：{right}。[{j}]\n这些材料支持从“{word}”的角度对照，尚不足以判断两者的具体实现是否相同。[{i}][{j}]"
 
 
 def snapshot():
@@ -188,6 +195,7 @@ def snapshot():
 
 
 def view(t, scope):
+    require(t["course"] in scope["courses"], "课程不存在", 404)
     refs = json.loads(t["refs"])
     states = scope["states"]
     t = {
@@ -201,11 +209,10 @@ def view(t, scope):
             "mode",
             "started",
             "parent",
-            "pinned",
         )
     }
     if any(r["id"] not in states for r in refs):
-        t.update(state="withdrawn", refs=[], answer="", pinned=0)
+        t.update(state="withdrawn", refs=[], answer="")
     else:
         for r in refs:
             r["state"] = states[r["id"]]
@@ -308,6 +315,13 @@ def ask():
             )
         raise
     with db("qa", True) as c:
+        require(
+            c.execute(
+                "SELECT 1 FROM tasks WHERE id=? AND state='running'", (key,)
+            ).fetchone(),
+            "任务已失效",
+            409,
+        )
         c.execute(
             "INSERT OR REPLACE INTO snapshots VALUES(?,?,?)",
             (key, res["stamp"], dumps(res["versions"])),
@@ -335,6 +349,7 @@ def invalidate_stale(key):
 def history(course):
     student()
     scope = snapshot()
+    require(course in scope["courses"], "课程不存在", 404)
     with db("qa") as c:
         tasks = rows(
             c,
@@ -349,19 +364,6 @@ def history(course):
 def get(key):
     student()
     return read_task(key)
-
-
-@app.post("/pin/<key>")
-def pin(key):
-    student()
-    t = read_task(key)
-    require(t["state"] == "answered" and not t["stale"], "当前记录已失效", 409)
-    with db("qa", True) as c:
-        c.execute(
-            "UPDATE tasks SET pinned=? WHERE id=? AND user=?",
-            (int(body().get("pinned") is True), key, g.user),
-        )
-    return {"ok": True}
 
 
 @app.post("/delete/<key>")
@@ -402,8 +404,19 @@ def visible():
 
 @app.post("/internal/purge")
 def purge():
-    doc = field(body(), "doc")
+    data = body()
     with db("qa", True) as c:
+        if "course" in data:
+            student()
+            course = field(data, "course")
+            for row in c.execute(
+                "SELECT id FROM tasks WHERE user=? AND course=?", (g.user, course)
+            ):
+                delivery.enqueue(c, "study", row["id"])
+                c.execute("DELETE FROM snapshots WHERE task=?", (row["id"],))
+            c.execute("DELETE FROM tasks WHERE user=? AND course=?", (g.user, course))
+            return {"ok": True}
+        doc = field(data, "doc")
         c.execute(
             """UPDATE tasks SET answer='',refs='[]',pinned=0,state='withdrawn'
   WHERE EXISTS(SELECT 1 FROM json_each(tasks.refs) WHERE json_extract(value,'$.id')=?)""",
@@ -415,5 +428,8 @@ def purge():
 if __name__ == "__main__":
     with db("qa", True) as c:
         c.execute("UPDATE tasks SET state='unavailable' WHERE state='running'")
+    from .demo import register
+
+    register(app, "qa")
     delivery.start(app)
     run(app)

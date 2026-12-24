@@ -46,6 +46,7 @@ services:
       ATLAS_COURSE_KEY: ${ATLAS_COURSE_KEY:?Set the team course key}
     volumes:
       - catalog-data:/var/lib/atlas
+      - ./local/bge:/srv/atlas/local/bge:ro
       - ./imports:/srv/atlas/imports:ro
   qa:
     <<: *service
@@ -60,11 +61,11 @@ services:
   model:
     <<: *service
     build: {context: ., target: inference}
-    environment: {<<: *config, PORT: "8764", ATLAS_MODEL: /weights/model.gguf}
+    environment: {<<: *config, PORT: "8764", ATLAS_MODEL: /weights/qwen35.gguf}
     volumes:
       - type: bind
-        source: ./local/model.gguf
-        target: /weights/model.gguf
+        source: ./local/qwen35.gguf
+        target: /weights/qwen35.gguf
         read_only: true
         bind: {create_host_path: false}
 networks:
