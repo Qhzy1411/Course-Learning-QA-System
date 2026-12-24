@@ -21,9 +21,39 @@ def import_archive(c, plaintext):
         if content["version"] != 1:
             raise ValueError("资料包格式不兼容")
         count = 0
+        offered = {
+            entry[:2] for group in library.GROUPS.values() for entry in group.split()
+        }
         for d in content["docs"]:
+            if d["course"] not in offered:
+                continue
             if d["kind"] not in ("课件", "作业", "电子教材", "公开习题"):
                 raise ValueError("资料包包含非共享类型")
+            # A missing page can only be added to the original shared seed.
+            if d.get("supplement"):
+                parent = c.execute(
+                    """SELECT id FROM docs WHERE course=? AND title=? AND kind='课件'
+                    AND owner='' AND state='live' AND ver=1 AND source=? AND ext=?
+                    AND raw IS NULL AND NOT EXISTS (
+                        SELECT 1 FROM attempts WHERE attempts.doc=docs.id
+                    )""",
+                    (d["course"], d["title"], d["source"], d["ext"]),
+                ).fetchone()
+                if parent:
+                    for page in d["pages"]:
+                        if c.execute(
+                            "SELECT 1 FROM pages WHERE doc=? AND loc=?",
+                            (parent["id"], page["loc"]),
+                        ).fetchone():
+                            continue
+                        pid = library.index_page(
+                            c, parent["id"], page["loc"], page["body"]
+                        )
+                        c.execute(
+                            "INSERT INTO visuals VALUES(?,?,?)",
+                            (pid, d["ext"], archive.read(page["image"])),
+                        )
+                continue
             # Do not revive withdrawn versions, replace uploads or touch personal documents.
             if c.execute(
                 "SELECT 1 FROM docs WHERE course=? AND title=? AND kind=? AND owner=''",
@@ -79,7 +109,7 @@ def install(manifest: Path, secret: str):
         count = 0
         for entry in entries:
             name = entry["name"]
-            if not re.fullmatch(r"sample-[a-z]{2}\.atlas\.enc", name):
+            if not re.fullmatch(r"sample-[a-z]{2}(?:-[0-9]{2})?\.atlas\.enc", name):
                 raise ValueError("课程文件名无效")
             raw = (manifest.parent / name).read_bytes()
             expected = entry["sha256"]
