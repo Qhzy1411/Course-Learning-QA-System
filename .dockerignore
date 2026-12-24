@@ -1,0 +1,16 @@
+*
+!services/
+!services/*.py
+!web/
+!web/*.html
+!web/*.js
+!web/*.css
+!web/*.svg
+!tools/
+!tools/seed.py
+!tools/materials.py
+!requirements.txt
+!requirements-model.txt
+**/__pycache__/
+**/*.sqlite*
+**/*.pyc

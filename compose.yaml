@@ -1,0 +1,77 @@
+x-config: &config
+  ATLAS_SECRET: ${ATLAS_SECRET:?Set a random service secret of at least 32 characters}
+  ATLAS_BIND: 0.0.0.0
+  ATLAS_URL_CATALOG: http://catalog:8761
+  ATLAS_URL_QA: http://qa:8762
+  ATLAS_URL_STUDY: http://study:8763
+  ATLAS_URL_MODEL: http://model:8764
+x-service: &service
+  build:
+    context: .
+    target: runtime
+  restart: unless-stopped
+  environment: *config
+  networks: [backend]
+  security_opt: [no-new-privileges:true]
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request,os; urllib.request.urlopen('http://127.0.0.1:'+os.environ['PORT']+'/health',timeout=3)"]
+    interval: 15s
+    timeout: 4s
+    retries: 4
+    start_period: 20s
+services:
+  gateway:
+    <<: *service
+    command: ["python","-m","services.gateway"]
+    environment:
+      <<: *config
+      PORT: "8760"
+      ATLAS_COURSE_KEY: ${ATLAS_COURSE_KEY:?Set the team course key}
+      ATLAS_STUDENT_PASSWORD: ${ATLAS_STUDENT_PASSWORD:?Set a local student password}
+      ATLAS_PEER_PASSWORD: ${ATLAS_PEER_PASSWORD:?Set a local peer password}
+      ATLAS_ADMIN_PASSWORD: ${ATLAS_ADMIN_PASSWORD:?Set a local admin password}
+    ports: ["127.0.0.1:8760:8760"]
+    networks: [backend,edge]
+    volumes: ["gateway-data:/var/lib/atlas"]
+    depends_on:
+      catalog: {condition: service_healthy}
+      qa: {condition: service_healthy}
+      study: {condition: service_healthy}
+  catalog:
+    <<: *service
+    command: ["sh","-c","python -m tools.seed && unset ATLAS_COURSE_KEY && exec python -m services.catalog"]
+    environment:
+      <<: *config
+      PORT: "8761"
+      ATLAS_COURSE_KEY: ${ATLAS_COURSE_KEY:?Set the team course key}
+    volumes:
+      - catalog-data:/var/lib/atlas
+      - ./imports:/srv/atlas/imports:ro
+  qa:
+    <<: *service
+    command: ["python","-m","services.qa"]
+    environment: {<<: *config, PORT: "8762"}
+    volumes: ["qa-data:/var/lib/atlas"]
+  study:
+    <<: *service
+    command: ["python","-m","services.study"]
+    environment: {<<: *config, PORT: "8763"}
+    volumes: ["study-data:/var/lib/atlas"]
+  model:
+    <<: *service
+    build: {context: ., target: inference}
+    environment: {<<: *config, PORT: "8764", ATLAS_MODEL: /weights/model.gguf}
+    volumes:
+      - type: bind
+        source: ./local/model.gguf
+        target: /weights/model.gguf
+        read_only: true
+        bind: {create_host_path: false}
+networks:
+  backend: {internal: true}
+  edge: {}
+volumes:
+  gateway-data: {}
+  catalog-data: {}
+  qa-data: {}
+  study-data: {}
