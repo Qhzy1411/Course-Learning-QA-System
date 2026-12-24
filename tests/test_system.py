@@ -111,8 +111,8 @@ def query(q="队列", course="ds", mode="ask"):
 
 def test_gateway(system):
     s, peer, admin, _ = system
-    assert len(s("catalog/courses")["courses"]) == 18
-    assert len(peer("catalog/courses")["courses"]) == 18
+    assert len(s("catalog/courses")["courses"]) == 12
+    assert len(peer("catalog/courses")["courses"]) == 12
     s("catalog/internal/check", {}, 404)
     s("catalog/manage", status=403)
     admin("qa/history/se", status=403)
@@ -177,8 +177,8 @@ def test_study_and_withdraw(system):
     assert not peer("study/feedback")["items"]
     a("study/resolve/" + f["id"], dict(status="已修正", reply="已校对"))
     assert s("study/feedback")["items"][0]["status"] == "已修正"
-    s("qa/pin/" + key, dict(pinned=True))
-    assert s("study/guide/se")["items"][0]["pinned"]
+    s("qa/pin/" + key, dict(pinned=True), 404)
+    assert "pinned" not in s("study/guide/se")["items"][0]
     path = "study/quiz/" + key
     peer(path, status=404)
     qs = s(path)["items"]
@@ -279,6 +279,113 @@ def test_term_isolation(system):
     } == {early}
 
 
+def test_delete_personal_course(system):
+    s, peer, admin, root = system
+    key = s("catalog/courses", dict(name="旧课程", term=5))["id"]
+    url = "catalog/courses/" + key + "/delete"
+    empty = dict(confirm=True, expected=[])
+    allowed = {x["id"] for x in s("catalog/courses")["courses"] if x["can_delete"]}
+    assert key in allowed and "cc" not in allowed
+    s("catalog/courses/cc/delete", empty, 403)
+    admin(url, empty, 403)
+    peer(url, empty, 404)
+    s(url, dict(confirm=False, expected=[]), 400)
+    missing = s("qa/ask", query("问答记录", key, "search"))
+    doc = s(
+        "catalog/upload",
+        dict(
+            course=key,
+            title="队列",
+            kind="笔记",
+            ext="txt",
+            file=base64.b64encode(
+                "队列中的元素按先进先出的次序排列。".encode()
+            ).decode(),
+        ),
+    )["id"]
+    s(url, empty, 409)
+    t = s("qa/ask", query("队列", key))
+    run = s(
+        "study/quiz/" + t["id"],
+        dict(key=uuid.uuid4().hex, answers=["A", "", "", "", ""]),
+    )
+    assert s(url, dict(confirm=True, expected=[doc]))["ok"]
+    assert key not in {x["id"] for x in s("catalog/courses")["courses"]}
+    s("catalog/read/" + doc, status=404)
+    s("qa/history/" + key, status=404)
+    s("qa/task/" + missing["id"], status=404)
+    s("qa/task/" + t["id"], status=404)
+    s("study/guide/" + key, status=404)
+    another = s("catalog/courses", dict(name="旧课程", term=5))["id"]
+    assert another != key and s("qa/history/" + another)["items"] == []
+    s("catalog/courses/" + another + "/delete", empty)
+    for _ in range(80):
+        with (
+            closing(sqlite3.connect(root / "qa.sqlite")) as q,
+            closing(sqlite3.connect(root / "study.sqlite")) as study,
+        ):
+            if (
+                not q.execute("SELECT 1 FROM tasks WHERE course=?", (key,)).fetchone()
+                and not study.execute(
+                    "SELECT 1 FROM runs WHERE id=?", (run["id"],)
+                ).fetchone()
+            ):
+                break
+        time.sleep(0.1)
+    else:
+        pytest.fail("个人课程清理没有完成")
+
+
+def test_guide_grouping(system):
+    s, peer, admin, _ = system
+    doc = upload(
+        admin,
+        "讲义归并测试",
+        "需求分析包括场景分析、类分析和行为分析。队列按先进先出排列。",
+    )
+    publish(admin, doc)
+    plain = "需求分析包括哪些内容"
+
+    def ask(text, **params):
+        data = {**query(text, "se"), **params}
+        task = s("qa/ask", data)
+        assert task["state"] == "answered"
+        assert s("qa/ask", data)["id"] == task["id"]
+        return task["id"]
+
+    def questions():
+        return [t for t in s("study/guide/se")["items"] if "需求分析" in t["question"]]
+
+    first = ask("请问" + plain)
+    s(
+        "study/quiz/" + first,
+        dict(key=uuid.uuid4().hex, answers=["", "", "示例", "", ""]),
+    )
+    second = ask(plain)
+    (item,) = questions()
+    assert item["ask_count"] == 2 and item["question"] == plain
+    assert item["id"] == second and item["grades"][2] == "待自评"
+    assert s("qa/task/" + first)["question"] == "请问" + plain
+    assert not any("需求分析" in str(t) for t in peer("study/guide/se")["items"])
+    alt = ask("请问，需求分析包含什么内容？")
+    retry = ask("请问，需求分析包含什么内容？", parent=alt)
+    (item,) = questions()
+    assert item["ask_count"] == 3 and item["id"] == retry
+    other = ask("需求分析不包括哪些内容")
+    assert sorted(t["ask_count"] for t in questions()) == [1, 3]
+    ask("队列有什么特点", parent=first)
+    ask("队列有什么特点", parent=other)
+    assert (
+        len([t for t in s("study/guide/se")["items"] if t["parent"] in (retry, other)])
+        == 2
+    )
+    s("qa/delete/" + first, {})
+    grouped = next(t for t in questions() if t["id"] == retry)
+    assert grouped["ask_count"] == 2 and not grouped["grades"]
+    admin("catalog/change/" + doc, dict(action="withdraw", reason="测试结束"))
+    assert not questions()
+
+
 def test_replayed_upload(system):
     _, _, admin, _ = system
     doc = upload(admin, "上传去重", "同一份课件内容，不应重复生成。")
@@ -331,7 +438,6 @@ def test_two_students_share_only_course_library(system):
         other("catalog/read/" + doc, status=403)
         t = actor("qa/ask", query(marker + "队列", "cc"))
         assert t["state"] == "answered"
-        actor("qa/pin/" + t["id"], dict(pinned=True))
         run = actor(
             "study/quiz/" + t["id"], dict(key="reply", answers=["", "", "示例", "", ""])
         )
@@ -347,3 +453,140 @@ def test_two_students_share_only_course_library(system):
         ]:
             assert marker not in str(other(path)) and doc not in str(other(path))
         assert marker not in str(other("catalog/search", dict(course="cc", q=marker)))
+
+
+def test_learning_review_and_consent(system):
+    s, peer, a, root = system
+    s("study/class/ds", status=403)
+    a("study/insights/ds", status=403)
+    before = s("study/insights/ds")
+    peer_before = peer("study/insights/ds")["topics"]
+    prior = sum(r["asked"] for r in before["topics"] if r["name"] == "队列")
+    assert not before["enabled"]
+    s("study/participation/ds", {"enabled": True})
+    assert s("study/insights/ds")["enabled"]
+    example = next(
+        d
+        for d in s("catalog/courses")["docs"]
+        if d["course"] == "ds" and d["kind"] == "公开习题"
+    )
+    page = s("catalog/read/" + example["id"])["pages"][0]["id"]
+    url = f"study/work/ds/{example['id']}/{page}"
+    event = dict(key="review-1", grade="需巩固")
+    assert s(url, event) == s(url, event)
+    s(url, {**event, "grade": "已掌握"}, 409)
+    s(url, {"key": "blank", "grade": "跳过"}, 400)
+    assert len(s("study/insights/ds")["mistakes"]) == 1
+    assert s("study/coach/ds", {})["ai"] is True
+    assert not peer("study/insights/ds")["mistakes"]
+    s(url, dict(key="review-2", grade="已掌握"))
+    assert s("study/insights/ds")["mistakes"][0]["state"] == "已订正"
+    q = s("qa/ask", query("队列"))
+    path = "study/quiz/" + q["id"]
+    s(path, dict(key="learning-quiz", answers=["C", "", "", "", ""]))
+    mistakes = s("study/insights/ds")["mistakes"]
+    assert mistakes[0]["state"] == "需巩固" and mistakes[0]["task"] == q["id"]
+    s(path, dict(key="learning-quiz-2", answers=["A", "", "", "", ""]))
+    report = s("study/insights/ds")
+    assert all(m["state"] == "已订正" for m in report["mistakes"])
+    queue = next(row for row in report["topics"] if row["name"] == "队列")
+    assert (
+        queue["asked"] == prior + 1 and queue["retried"] == queue["next_correct"] == 1
+    )
+    assert peer("study/insights/ds")["topics"] == peer_before
+    s("qa/delete/" + q["id"], {})
+    assert all("task" not in m for m in s("study/insights/ds")["mistakes"])
+    assert a("study/class/ds")["items"] == []
+    s("study/participation/ds", dict(enabled=False))
+    assert not s("study/insights/ds")["enabled"]
+    a("catalog/change/" + example["id"], dict(action="withdraw", reason="测试结束"))
+    assert not s("study/insights/ds")["mistakes"]
+    s(url, event, 404)
+
+
+def test_graph_visibility(system):
+    s, peer, a, _ = system
+    doc = upload(a, "测试关系", "数据结构中的队列采用先进先出方式。")
+    assert doc not in str(s("catalog/graph/se"))
+    publish(a, doc)
+    note = s(
+        "catalog/upload",
+        dict(
+            course="se",
+            title="测试隐藏",
+            kind="笔记",
+            ext="txt",
+            file=base64.b64encode("队列和栈的个人笔记".encode()).decode(),
+        ),
+    )["id"]
+    for client in (s, peer, a):
+        graph = client("catalog/graph/se")
+        assert doc in str(graph["edges"]) and note not in str(graph)
+    assert doc not in str(s("catalog/graph/ds"))
+    a("catalog/change/" + doc, dict(action="withdraw", reason="测试结束"))
+    assert doc not in str(s("catalog/graph/se"))
+
+
+def test_focus_permissions_and_lifecycle(system):
+    s, peer, a, _ = system
+    doc = upload(a, "教师重点测试", "测试用例需要注明输入和预期结果。")
+    path = "catalog/focus/" + doc
+    a(path, status=409)
+    publish(a, doc)
+    page = a(path)["pages"][0]["id"]
+    data = dict(
+        action="save",
+        page=page,
+        prompt="用例如何描述？",
+        summary="写出输入和预期结果。",
+    )
+    s(path, status=403)
+    s(path, data, 403)
+    a(path, dict(data, page=page + 999), 400)
+    a(path, dict(data, summary=" "), 400)
+
+    def visible(client):
+        return [
+            p
+            for d in client("study/guide/se")["sections"]
+            if d["id"] == doc
+            for p in d["outline"]
+        ]
+
+    assert not visible(s)
+    a(path, data)
+    for client in (s, peer):
+        (row,) = visible(client)
+        assert row["sources"] == ["教师划重点"] and row["summary"] == data["summary"]
+    a(path, dict(data, summary="更正后的讲解"))
+    assert visible(s)[0]["summary"] == "更正后的讲解"
+    a(path, dict(page=page, action="remove"))
+    assert not visible(peer)
+    a(path, data)
+    next_doc = upload(a, "教师重点测试", "另一个版本的资料。")
+    publish(a, next_doc, doc)
+    assert not visible(s)
+    assert not a("catalog/focus/" + next_doc)["pages"][0]["focus"]
+    a(path, data, 409)
+    a("catalog/change/" + doc, dict(action="withdraw", reason="测试结束"))
+    a("catalog/change/" + next_doc, dict(action="withdraw", reason="测试结束"))
+
+
+def test_private_note_without_any_question(system):
+    s, peer, a, _ = system
+    text = "个人测试示例中的计数器初始为零。"
+    doc = s(
+        "catalog/upload",
+        dict(
+            course="cc",
+            title="个人计数器",
+            kind="笔记",
+            ext="txt",
+            file=base64.b64encode(text.encode()).decode(),
+        ),
+    )["id"]
+    assert text in str(s("study/guide/cc"))
+    assert text not in str(peer("study/guide/cc"))
+    a("catalog/focus/" + doc, status=403)
+    s("catalog/change/" + doc, dict(action="withdraw"))
+    assert text not in str(s("study/guide/cc"))

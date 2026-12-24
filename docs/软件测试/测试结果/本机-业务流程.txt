@@ -1,0 +1,14 @@
+课程知行已启动 http://127.0.0.1:18840 按 Ctrl+C 关闭
+cc answered [('云计算', '幻灯片 116'), ('云计算', '幻灯片 98'), ('云计算', '幻灯片 138'), ('操作系统', '幻灯片 29')] 1.203
+se answered [('软件工程', '第 38 页'), ('软件工程', '第 44 页'), ('软件工程', '第 45 页')] 1.593
+ds answered [('数据结构与算法', '§2.3 · 1'), ('数据结构与算法', '§2.3 · 2'), ('数据结构与算法', '§2.3 · 3')] 0.672
+se missing [] 0.094
+Delete course: cancel, confirm, keep current, empty term passed
+Reading order OK: FA 1–7, Java 1–15, CP 1–9; CV 9 files with original slide previews
+Homework: 39 questions, single, judgment, written, reveal, navigation, reset and 390px layout OK
+Guide: cloud models, four paragraphs, link to slide 3 OK
+Guide: 3 questions, 1 entry, pin, latest quiz and all history rows passed
+Browser flow passed
+First request: (0.06299999999828287, True)
+P95 0.156 s; failures 0
+Inference offline: degraded answer and direct search passed

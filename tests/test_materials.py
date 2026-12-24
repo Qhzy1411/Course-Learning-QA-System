@@ -6,7 +6,7 @@ import json
 from zipfile import ZipFile
 import pytest
 from services import common, library
-from tools.materials import install
+from tools.materials import install, import_archive
 
 
 def test_materials_import(tmp_path, monkeypatch):
@@ -69,3 +69,53 @@ def test_materials_import(tmp_path, monkeypatch):
     with common.db("catalog") as c:
         assert library.valid(c, "student")[0]["id"] == own
         assert not library.valid(c, "peer")
+
+
+def test_encrypted_supplement_skips_personal_retired_and_duplicate_pages(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(common, "DATA", tmp_path)
+    library.setup()
+    with common.db("catalog", True) as c:
+        library.initialize(c)
+        base = dict(course="se", kind="课件", ext="pdf", source="示例")
+        docs = []
+        for title, owner, state in [
+            ("原版", "", "live"),
+            ("私有", "student", "live"),
+            ("停用", "", "stopped"),
+            ("撤回", "", "withdrawn"),
+        ]:
+            library.insert(c, title=title, owner=owner, state=state, **base)
+            docs.append(
+                dict(
+                    **base,
+                    title=title,
+                    supplement=True,
+                    pages=[dict(loc="第 2 页", body="补页", image="2.jpg")],
+                )
+            )
+        buffer = io.BytesIO()
+        with ZipFile(buffer, "w") as z:
+            z.writestr("materials.json", json.dumps(dict(version=1, docs=docs)))
+            z.writestr("2.jpg", b"example")
+        for _ in range(2):
+            assert import_archive(c, buffer.getvalue()) == 0
+        assert [
+            tuple(r)
+            for r in c.execute(
+                "SELECT title,loc FROM docs d JOIN pages p ON p.doc=d.id "
+                "JOIN visuals v ON v.page=p.id JOIN terms t ON t.rowid=p.id"
+            )
+        ] == [("原版", "第 2 页")]
+
+
+def test_manifest_matches_current_encrypted_parts():
+    root = common.ROOT / "imports"
+    entries = json.loads((root / "manifest.json").read_bytes())
+    assert {e["name"].split("-")[1][:2] for e in entries} == {
+        code[:2] for group in library.GROUPS.values() for code in group.split()
+    }
+    for e in entries:
+        with (root / e["name"]).open("rb") as f:
+            assert hashlib.file_digest(f, "sha256").hexdigest() == e["sha256"]

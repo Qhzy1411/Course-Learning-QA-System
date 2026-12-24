@@ -1,0 +1,3 @@
+课程知行已启动 http://127.0.0.1:19750 按 Ctrl+C 关闭
+single n=100 users=10 cold=0.028 median=0.042 p95=0.209 failed=0
+cross n=100 users=10 cold=0.036 median=0.038 p95=0.151 failed=0
