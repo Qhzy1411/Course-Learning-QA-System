@@ -1,0 +1,130 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 1180" width="1250" height="1180" role="img">
+  <title>ACT-05-知识图谱与出处核对</title>
+  <defs>
+    <marker id="arr0" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#455E77" />
+    </marker>
+    <marker id="arr1" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#225B99" />
+    </marker>
+    <marker id="arr2" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#116D63" />
+    </marker>
+    <marker id="arr3" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#99551B" />
+    </marker>
+  </defs>
+  <rect width="1250" height="1180" fill="#FFFFFF" />
+  <g id="v2">
+    <rect x="31.0" y="30.0" width="138" height="44" rx="0" fill="#193552" stroke="#193552" stroke-width="2" />
+    <text x="100" y="59.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF">ACT-05</text>
+  </g>
+  <g id="v3">
+    <text x="625.0" y="59.8" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="30" font-weight="bold" fill="#193552">知识图谱与出处核对</text>
+  </g>
+  <g id="v4">
+    <text x="625.0" y="104.84" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="19" font-weight="normal" fill="#455E77">区分教学关系、同页共现与跨课对照    ·    UC-10、UC-11</text>
+  </g>
+  <g id="v5">
+    <ellipse cx="625" cy="156" rx="11.0" ry="11.0" fill="#193552" stroke="#193552" stroke-width="2" />
+  </g>
+  <g id="v6">
+    <rect x="350.0" y="187.0" width="550" height="86" rx="12" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+    <text x="625" y="224.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">核对课程权限，选择章节或主题</text>
+    <text x="625" y="250.39999999999998" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">只分析有权查看的共享资料</text>
+  </g>
+  <g id="v7">
+    <polygon points="625,315.0 653.0,340 625,365.0 597.0,340" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+  </g>
+  <polyline points="625.0,167.0 625.0,187.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="625.0,273.0 625.0,315.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <g id="v10">
+    <rect x="42.0" y="430.0" width="356" height="98" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="220" y="473.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">读取章节索引或练习解析</text>
+    <text x="220" y="499.4" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">按关系词与方向展示概念</text>
+  </g>
+  <g id="v11">
+    <rect x="42.0" y="592.0" width="356" height="98" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="220" y="635.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">核对关系绑定的课件页</text>
+    <text x="220" y="661.4000000000001" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">或自编练习的题号和解析</text>
+  </g>
+  <polyline points="597.0,340.0 220,340 220.0,430.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="220.0,528.0 220.0,592.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <g id="v14">
+    <text x="322" y="401.48" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="18" font-weight="bold" fill="#225B99">教学关系</text>
+  </g>
+  <g id="v15">
+    <rect x="447.0" y="430.0" width="356" height="98" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="625" y="473.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">对同一页中的概念去重</text>
+    <text x="625" y="499.4" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">按不同页数统计共现</text>
+  </g>
+  <g id="v16">
+    <rect x="447.0" y="592.0" width="356" height="98" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="625" y="635.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">列出共同出现的原页</text>
+    <text x="625" y="661.4000000000001" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">不推定因果或先修关系</text>
+  </g>
+  <polyline points="625.0,365.0 625.0,430.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="625.0,528.0 625.0,592.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <g id="v19">
+    <text x="727" y="401.48" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="18" font-weight="bold" fill="#225B99">同页共现</text>
+  </g>
+  <g id="v20">
+    <rect x="852.0" y="430.0" width="356" height="98" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="1030" y="473.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">在当前及此前学期内</text>
+    <text x="1030" y="499.4" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">查找可读课程中的同名概念</text>
+  </g>
+  <g id="v21">
+    <rect x="852.0" y="592.0" width="356" height="98" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="1030" y="635.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">分别列出学期、课程和原句</text>
+    <text x="1030" y="661.4000000000001" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">保留各自适用条件</text>
+  </g>
+  <polyline points="653.0,340.0 1030,340 1030.0,430.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="1030.0,528.0 1030.0,592.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <g id="v24">
+    <text x="1132" y="401.48" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="18" font-weight="bold" fill="#225B99">跨课对照</text>
+  </g>
+  <g id="v25">
+    <polygon points="625,740.0 653.0,765 625,790.0 597.0,765" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+  </g>
+  <polyline points="220.0,690.0 220,765 597.0,765.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="1030.0,690.0 1030,765 653.0,765.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="625.0,690.0 625.0,740.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <g id="v29">
+    <rect x="362.0" y="829.0" width="526" height="74" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="625" y="873.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">打开出处前再核对资料权限、版本和定位</text>
+  </g>
+  <g id="v30">
+    <polygon points="625,936.0 653.0,961 625,986.0 597.0,961" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+  </g>
+  <polyline points="625.0,790.0 625.0,829.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="625.0,903.0 625.0,936.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <g id="v33">
+    <rect x="85.0" y="1012.0" width="440" height="86" rx="12" fill="#EAF8F3" stroke="#116D63" stroke-width="2" />
+    <text x="305" y="1049.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">打开对应原文或解析</text>
+    <text x="305" y="1075.4" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">对照结论与适用条件</text>
+  </g>
+  <g id="v34">
+    <rect x="725.0" y="1012.0" width="440" height="86" rx="12" fill="#FFF5E7" stroke="#99551B" stroke-width="2" />
+    <text x="945" y="1049.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">隐藏失效链接与受限内容</text>
+    <text x="945" y="1075.4" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">只保留可公开的通用分类</text>
+  </g>
+  <polyline points="597.0,961.0 305,961 305.0,1012.0" fill="none" stroke="#116D63" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr2)" />
+  <polyline points="653.0,961.0 945,961 945.0,1012.0" fill="none" stroke="#99551B" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr3)" />
+  <g id="v37">
+    <rect x="382.0" y="947.5" width="134" height="27" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+    <text x="449" y="967.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#116D63">定位有效</text>
+  </g>
+  <g id="v38">
+    <rect x="716.0" y="947.5" width="166" height="27" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+    <text x="799" y="967.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#99551B">资格或定位失效</text>
+  </g>
+  <g id="v39">
+    <ellipse cx="625" cy="1142" rx="18.0" ry="18.0" fill="#FFFFFF" stroke="#193552" stroke-width="2" />
+  </g>
+  <g id="v40">
+    <ellipse cx="625" cy="1142" rx="11.0" ry="11.0" fill="#193552" stroke="#193552" stroke-width="2" />
+  </g>
+  <polyline points="305.0,1098.0 305,1142 607.0,1142.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="945.0,1098.0 945,1142 643.0,1142.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+</svg>

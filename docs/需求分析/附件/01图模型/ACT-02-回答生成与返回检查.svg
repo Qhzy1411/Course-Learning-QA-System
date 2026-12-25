@@ -1,0 +1,182 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1540" width="1240" height="1540" role="img">
+  <title>ACT-02-回答生成与返回检查</title>
+  <defs>
+    <marker id="arr0" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#455E77" />
+    </marker>
+    <marker id="arr1" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#225B99" />
+    </marker>
+    <marker id="arr2" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#116D63" />
+    </marker>
+    <marker id="arr3" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#99551B" />
+    </marker>
+  </defs>
+  <rect width="1240" height="1540" fill="#FFFFFF" />
+  <g id="v2">
+    <rect x="31.0" y="30.0" width="138" height="44" rx="0" fill="#193552" stroke="#193552" stroke-width="2" />
+    <text x="100" y="59.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF">ACT-02</text>
+  </g>
+  <g id="v3">
+    <text x="620.0" y="59.8" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="30" font-weight="bold" fill="#193552">回答生成与返回检查</text>
+  </g>
+  <g id="v4">
+    <text x="620.0" y="104.84" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="19" font-weight="normal" fill="#455E77">支持条件、课堂排队与返回前的资格检查    ·    UC-01、UC-06、UC-11</text>
+  </g>
+  <g id="v5">
+    <ellipse cx="350" cy="154" rx="11.0" ry="11.0" fill="#193552" stroke="#193552" stroke-width="2" />
+  </g>
+  <g id="v6">
+    <rect x="110.0" y="193.0" width="480" height="74" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="350" y="237.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">对照原文与适用条件，核实教学要求</text>
+  </g>
+  <g id="v7">
+    <polygon points="350,305.0 378.0,330 350,355.0 322.0,330" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+  </g>
+  <g id="v8">
+    <polygon points="350,372.0 368.0,388 350,404.0 332.0,388" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+  </g>
+  <g id="v9">
+    <rect x="110.0" y="418.0" width="480" height="74" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="350" y="462.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">复核权限与版本，检查任务是否有效</text>
+  </g>
+  <g id="v10">
+    <polygon points="350,510.0 378.0,535 350,560.0 322.0,535" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+  </g>
+  <g id="v11">
+    <rect x="110.0" y="599.0" width="480" height="82" rx="12" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+    <text x="350" y="634.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">取用符合条件的共享结果</text>
+    <text x="350" y="660.4000000000001" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">或请求本地模型生成回答</text>
+  </g>
+  <g id="v12">
+    <polygon points="350,725.0 378.0,750 350,775.0 322.0,750" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+  </g>
+  <g id="v13">
+    <rect x="110.0" y="823.0" width="480" height="74" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="350" y="867.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">检查引用编号及其对应的原文片段</text>
+  </g>
+  <g id="v14">
+    <polygon points="350,940.0 378.0,965 350,990.0 322.0,965" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+  </g>
+  <g id="v15">
+    <rect x="110.0" y="1033.0" width="480" height="74" rx="12" fill="#EAF8F3" stroke="#116D63" stroke-width="2" />
+    <text x="350" y="1077.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">整理回答、原文与各门课的作用</text>
+  </g>
+  <g id="v16">
+    <polygon points="350,1150.0 378.0,1175 350,1200.0 322.0,1175" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+  </g>
+  <g id="v17">
+    <rect x="110.0" y="1238.0" width="480" height="74" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="350" y="1282.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">再次核对任务归属、权限及资料版本</text>
+  </g>
+  <g id="v18">
+    <polygon points="350,1345.0 378.0,1370 350,1395.0 322.0,1370" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+  </g>
+  <g id="v19">
+    <rect x="110.0" y="1436.0" width="480" height="74" rx="12" fill="#EAF8F3" stroke="#116D63" stroke-width="2" />
+    <text x="350" y="1480.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">按结果显示回答、可读原文或提示</text>
+  </g>
+  <g id="v20">
+    <ellipse cx="909" cy="1473" rx="18.0" ry="18.0" fill="#FFFFFF" stroke="#193552" stroke-width="2" />
+  </g>
+  <g id="v21">
+    <ellipse cx="909" cy="1473" rx="11.0" ry="11.0" fill="#193552" stroke="#193552" stroke-width="2" />
+  </g>
+  <g id="v22">
+    <rect x="692.0" y="1329.0" width="434" height="82" rx="12" fill="#FFF5E7" stroke="#99551B" stroke-width="2" />
+    <text x="909" y="1364.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">丢弃失效结果，屏蔽受限内容</text>
+    <text x="909" y="1390.4" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">删除或撤回后不得重新写入</text>
+  </g>
+  <polyline points="350.0,165.0 350.0,193.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="350.0,267.0 350.0,305.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="350.0,355.0 350.0,372.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="350.0,404.0 350.0,418.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="350.0,492.0 350.0,510.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="350.0,560.0 350.0,599.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="350.0,681.0 350.0,725.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="350.0,775.0 350.0,823.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="350.0,897.0 350.0,940.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="350.0,990.0 350.0,1033.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="350.0,1107.0 350.0,1150.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="350.0,1200.0 350.0,1238.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="350.0,1312.0 350.0,1345.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="350.0,1395.0 350.0,1436.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <g id="v37">
+    <rect x="692.0" y="292.0" width="434" height="76" rx="12" fill="#FFF5E7" stroke="#99551B" stroke-width="2" />
+    <text x="909" y="337.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">说明依据不足，或并列冲突原文</text>
+  </g>
+  <polyline points="378.0,330.0 692.0,330.0" fill="none" stroke="#99551B" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr3)" />
+  <g id="v39">
+    <rect x="453.0" y="316.5" width="156" height="27" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+    <text x="531" y="336.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#99551B">缺证或冲突</text>
+  </g>
+  <g id="v40">
+    <rect x="692.0" y="497.0" width="434" height="76" rx="12" fill="#FFF5E7" stroke="#99551B" stroke-width="2" />
+    <text x="909" y="542.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">停止生成，提示重新检索</text>
+  </g>
+  <polyline points="378.0,535.0 692.0,535.0" fill="none" stroke="#99551B" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr3)" />
+  <g id="v42">
+    <rect x="453.0" y="521.5" width="156" height="27" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+    <text x="531" y="541.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#99551B">任务失效</text>
+  </g>
+  <g id="v43">
+    <rect x="692.0" y="712.0" width="434" height="76" rx="12" fill="#FFF5E7" stroke="#99551B" stroke-width="2" />
+    <text x="909" y="757.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">说明超时或故障，保留可读原文</text>
+  </g>
+  <polyline points="378.0,750.0 692.0,750.0" fill="none" stroke="#99551B" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr3)" />
+  <g id="v45">
+    <rect x="453.0" y="736.5" width="156" height="27" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+    <text x="531" y="756.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#99551B">调用失败</text>
+  </g>
+  <g id="v46">
+    <rect x="692.0" y="927.0" width="434" height="76" rx="12" fill="#FFF5E7" stroke="#99551B" stroke-width="2" />
+    <text x="909" y="972.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">隐藏无效回答，保留可读原文</text>
+  </g>
+  <polyline points="378.0,965.0 692.0,965.0" fill="none" stroke="#99551B" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr3)" />
+  <g id="v48">
+    <rect x="453.0" y="951.5" width="156" height="27" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+    <text x="531" y="971.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#99551B">引用无效</text>
+  </g>
+  <polyline points="1126.0,330.0 1198,330 1198,1193 357.84,1193.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="1126.0,535.0 1186,535 1186,1181 371.28,1181.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="1126.0,750.0 1174,750 1174,1169 371.28,1169.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="1126.0,965.0 1162,965 1162,1157 357.84,1157.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <g id="v53">
+    <rect x="692.0" y="140.0" width="434" height="84" rx="12" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+    <text x="909" y="176.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">保存排队任务、引用与快照</text>
+    <text x="909" y="202.39999999999998" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">先显示原文，自动查询进度</text>
+  </g>
+  <polyline points="322.0,750.0 50,750 50,125 909,125 909.0,140.0" fill="none" stroke="#225B99" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr1)" />
+  <g id="v55">
+    <text x="140" y="721.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#225B99">[生成繁忙]</text>
+  </g>
+  <polyline points="692.0,182.0 645,182 645,388 368.0,388.0" fill="none" stroke="#225B99" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr1)" />
+  <g id="v57">
+    <text x="710" y="264.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#225B99">到达队首</text>
+  </g>
+  <g id="v58">
+    <text x="461" y="371.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#225B99">依据充分</text>
+  </g>
+  <g id="v59">
+    <text x="461" y="591.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#225B99">有效</text>
+  </g>
+  <g id="v60">
+    <text x="461" y="809.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#225B99">已生成</text>
+  </g>
+  <g id="v61">
+    <text x="461" y="1022.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#225B99">合格</text>
+  </g>
+  <g id="v62">
+    <text x="461" y="1425.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#225B99">仍有效</text>
+  </g>
+  <polyline points="378.0,1370.0 692.0,1370.0" fill="none" stroke="#99551B" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr3)" />
+  <g id="v64">
+    <rect x="456.0" y="1356.5" width="154" height="27" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+    <text x="533" y="1376.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#99551B">权限或版本变化</text>
+  </g>
+  <polyline points="590.0,1473.0 891.0,1473.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="909.0,1411.0 909.0,1455.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+</svg>

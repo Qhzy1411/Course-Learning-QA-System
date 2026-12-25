@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="950" viewBox="0 0 1200 950" aria-label="DM-01-领域概念关系图">
+<defs><marker id="arrow" markerWidth="12" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L10 5 L1 9" fill="none" stroke="#222" stroke-width="1.8"/></marker></defs>
+<rect width="1200" height="950" fill="white"/>
+<rect x="40" y="60" width="230" height="90" rx="0" fill="white" stroke="#222" stroke-width="1.8"/>
+<text data-node="course" x="155.0" y="113.4" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="24" fill="#222">课程</text>
+<rect x="470" y="60" width="230" height="90" rx="0" fill="white" stroke="#222" stroke-width="1.8"/>
+<text data-node="doc" x="585.0" y="113.4" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="24" fill="#222">资料</text>
+<rect x="900" y="60" width="230" height="90" rx="0" fill="white" stroke="#222" stroke-width="1.8"/>
+<text data-node="ver" x="1015.0" y="113.4" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="24" fill="#222">资料版本</text>
+<rect x="40" y="390" width="230" height="90" rx="0" fill="white" stroke="#222" stroke-width="1.8"/>
+<text data-node="student" x="155.0" y="443.4" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="24" fill="#222">学生</text>
+<rect x="470" y="390" width="230" height="90" rx="0" fill="white" stroke="#222" stroke-width="1.8"/>
+<text data-node="task" x="585.0" y="443.4" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="24" fill="#222">问答任务</text>
+<rect x="900" y="390" width="230" height="90" rx="0" fill="white" stroke="#222" stroke-width="1.8"/>
+<text data-node="chunk" x="1015.0" y="443.4" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="24" fill="#222">片段</text>
+<rect x="40" y="740" width="230" height="90" rx="0" fill="white" stroke="#222" stroke-width="1.8"/>
+<text data-node="feedback" x="155.0" y="793.4" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="24" fill="#222">反馈</text>
+<rect x="470" y="740" width="230" height="90" rx="0" fill="white" stroke="#222" stroke-width="1.8"/>
+<text data-node="citation" x="585.0" y="793.4" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="24" fill="#222">引用快照</text>
+<rect x="900" y="740" width="230" height="90" rx="0" fill="white" stroke="#222" stroke-width="1.8"/>
+<text data-node="attempt" x="1015.0" y="793.4" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="24" fill="#222">处理尝试</text>
+<polyline points="270,105 470,105" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="370" y="88" font-family="Microsoft YaHei, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#222">归属</text>
+<text x="290" y="135" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">1</text>
+<text x="435" y="135" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">0..*</text>
+<polyline points="700,105 900,105" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="800" y="88" font-family="Microsoft YaHei, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#222">版本</text>
+<text x="720" y="135" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">1</text>
+<text x="865" y="135" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">1..*</text>
+<polyline points="155,150 155,390" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="240" y="280" font-family="Microsoft YaHei, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#222">课程成员</text>
+<text x="190" y="182" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">0..*</text>
+<text x="190" y="375" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">0..*</text>
+<polyline points="270,435 470,435" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="370" y="418" font-family="Microsoft YaHei, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#222">发起</text>
+<text x="290" y="465" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">1</text>
+<text x="435" y="465" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">0..*</text>
+<polyline points="1015,150 1015,390" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="1080" y="280" font-family="Microsoft YaHei, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#222">包含</text>
+<text x="1040" y="182" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">1</text>
+<text x="1050" y="375" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">0..*</text>
+<polyline points="155,480 155,740" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="230" y="620" font-family="Microsoft YaHei, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#222">提交</text>
+<text x="180" y="512" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">1</text>
+<text x="190" y="725" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">0..*</text>
+<polyline points="585,480 585,740" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="650" y="620" font-family="Microsoft YaHei, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#222">包含</text>
+<text x="610" y="512" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">1</text>
+<text x="620" y="725" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">0..*</text>
+<polyline points="270,785 470,785" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="370" y="768" font-family="Microsoft YaHei, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#222">针对</text>
+<text x="305" y="815" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">0..*</text>
+<text x="450" y="815" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">1</text>
+<polyline points="700,785 800,785 800,435 900,435" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="850" y="630" font-family="Microsoft YaHei, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#222">指向</text>
+<text x="735" y="815" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">0..*</text>
+<text x="880" y="465" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">1</text>
+<polyline points="1130,105 1170,105 1170,785 1130,785" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="1110" y="620" font-family="Microsoft YaHei, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#222">处理</text>
+<text x="1150" y="85" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">1</text>
+<text x="1148" y="825" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#222">0..*</text>
+</svg>

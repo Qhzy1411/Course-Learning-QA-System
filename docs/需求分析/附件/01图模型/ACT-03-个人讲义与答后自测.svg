@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1130" viewBox="0 0 1160 1130"><title>ACT-03-个人讲义与答后自测</title><defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M1 1 L12 7 L1 13" stroke="#222" fill="none" stroke-width="2"/></marker></defs><rect width="1160" height="1130" fill="white"/>
+<ellipse cx="355" cy="38" rx="12.0" ry="12.0" stroke="#222" stroke-width="1.8" fill="#222"/>
+<rect x="135.0" y="87.0" width="440" height="76" rx="14" stroke="#222" stroke-width="1.8" fill="white"/>
+<text x="355" y="133.05" font-size="23" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">接收有据回答并核对课程版本</text>
+<polyline points="355,50 355,87" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="135.0" y="222.0" width="440" height="76" rx="14" stroke="#222" stroke-width="1.8" fill="white"/>
+<text x="355" y="268.05" font-size="23" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">按章合并同题并保留提问次数</text>
+<polyline points="355,163 355,222" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="135.0" y="352.0" width="440" height="76" rx="14" stroke="#222" stroke-width="1.8" fill="white"/>
+<text x="355" y="398.05" font-size="23" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">生成同类题和变式题，核验出处</text>
+<polyline points="355,298 355,352" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#a)"/>
+<polygon points="355,476.0 391.0,508 355,540.0 319.0,508" stroke="#222" stroke-width="1.8" fill="white"/>
+<polyline points="355,428 355,476" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="682.0" y="470.0" width="440" height="76" rx="14" stroke="#222" stroke-width="1.8" fill="white"/>
+<text x="902" y="516.05" font-size="23" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">提示原因，保留原回答</text>
+<polyline points="391,508 682,508" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="535" y="489.0" font-size="20" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">[题量不足或失败]</text>
+<rect x="135.0" y="607.0" width="440" height="76" rx="14" stroke="#222" stroke-width="1.8" fill="white"/>
+<text x="355" y="653.05" font-size="23" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">提供 5 题，学生独立作答</text>
+<polyline points="355,540 355,607" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="445" y="579.0" font-size="20" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">[校验通过]</text>
+<polygon points="355,726.0 391.0,758 355,790.0 319.0,758" stroke="#222" stroke-width="1.8" fill="white"/>
+<polyline points="355,683 355,726" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="682.0" y="720.0" width="440" height="76" rx="14" stroke="#222" stroke-width="1.8" fill="white"/>
+<text x="902" y="766.05" font-size="23" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">停用旧题，按当前权限重查</text>
+<polyline points="391,758 682,758" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="535" y="739.0" font-size="20" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">[依据失效]</text>
+<rect x="135.0" y="848.0" width="440" height="76" rx="14" stroke="#222" stroke-width="1.8" fill="white"/>
+<text x="355" y="894.05" font-size="23" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">展示解析与原文，记录判定或自评</text>
+<polyline points="355,790 355,848" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="448" y="826.0" font-size="20" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">[依据有效]</text>
+<rect x="135.0" y="962.0" width="440" height="76" rx="14" stroke="#222" stroke-width="1.8" fill="white"/>
+<text x="355" y="1008.05" font-size="23" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">更新个人讲义与错题状态</text>
+<polyline points="355,924 355,962" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#a)"/>
+<ellipse cx="355" cy="1091" rx="19.0" ry="19.0" stroke="#222" stroke-width="1.8" fill="white"/>
+<ellipse cx="355" cy="1091" rx="11.0" ry="11.0" stroke="#222" stroke-width="1.8" fill="#222"/>
+<ellipse cx="902" cy="599" rx="19.0" ry="19.0" stroke="#222" stroke-width="1.8" fill="white"/>
+<ellipse cx="902" cy="599" rx="11.0" ry="11.0" stroke="#222" stroke-width="1.8" fill="#222"/>
+<ellipse cx="902" cy="855" rx="19.0" ry="19.0" stroke="#222" stroke-width="1.8" fill="white"/>
+<ellipse cx="902" cy="855" rx="11.0" ry="11.0" stroke="#222" stroke-width="1.8" fill="#222"/>
+<polyline points="355,1038 355,1072" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="902,546 902,580" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="902,796 902,836" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#a)"/>
+</svg>

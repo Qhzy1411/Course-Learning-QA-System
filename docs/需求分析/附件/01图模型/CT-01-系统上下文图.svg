@@ -1,0 +1,98 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 810" width="1320" height="810" role="img">
+  <title>CT-01-系统上下文图</title>
+  <defs>
+    <marker id="arr0" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#455E77" />
+    </marker>
+    <marker id="arr1" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#225B99" />
+    </marker>
+    <marker id="arr2" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#116D63" />
+    </marker>
+    <marker id="arr3" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#99551B" />
+    </marker>
+  </defs>
+  <rect width="1320" height="810" fill="#FFFFFF" />
+  <g id="v2">
+    <rect x="31.0" y="30.0" width="138" height="44" rx="0" fill="#193552" stroke="#193552" stroke-width="2" />
+    <text x="100" y="59.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF">CT-01</text>
+  </g>
+  <g id="v3">
+    <text x="660.0" y="59.8" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="30" font-weight="bold" fill="#193552">系统上下文图</text>
+  </g>
+  <g id="v4">
+    <text x="660.0" y="104.84" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="19" font-weight="normal" fill="#455E77">课程学习、个人复习与教学管理的业务边界    ·    FR-01 至 FR-35</text>
+  </g>
+  <g id="v5">
+    <rect x="457.0" y="184.0" width="406" height="490" rx="12" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+  </g>
+  <g id="v6">
+    <text x="660" y="253.64" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="24" font-weight="bold" fill="#193552">课程智能问答与知识检索系统</text>
+  </g>
+  <g id="v7">
+    <rect x="485.0" y="285.0" width="350" height="50" rx="12" fill="#FFFFFF" stroke="none" stroke-width="2" />
+    <text x="660" y="317.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#225B99">课程资料与知识图谱</text>
+  </g>
+  <g id="v8">
+    <rect x="485.0" y="353.0" width="350" height="50" rx="12" fill="#FFFFFF" stroke="none" stroke-width="2" />
+    <text x="660" y="385.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#225B99">跨课检索与引用核验</text>
+  </g>
+  <g id="v9">
+    <rect x="485.0" y="421.0" width="350" height="50" rx="12" fill="#FFFFFF" stroke="none" stroke-width="2" />
+    <text x="660" y="453.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#225B99">问答排队与本地模型推理</text>
+  </g>
+  <g id="v10">
+    <rect x="485.0" y="489.0" width="350" height="50" rx="12" fill="#FFFFFF" stroke="none" stroke-width="2" />
+    <text x="660" y="521.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#225B99">作业、自测与个人讲义</text>
+  </g>
+  <g id="v11">
+    <rect x="485.0" y="557.0" width="350" height="50" rx="12" fill="#FFFFFF" stroke="none" stroke-width="2" />
+    <text x="660" y="589.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#225B99">学习分析与班级汇总</text>
+  </g>
+  <g id="v12">
+    <rect x="35.0" y="353.0" width="176" height="152" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="123" y="437.64" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="24" font-weight="bold" fill="#193552">学生</text>
+  </g>
+  <g id="v13">
+    <rect x="1106.0" y="233.0" width="182" height="144" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="1197" y="299.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="bold" fill="#193552">课程管理员</text>
+    <text x="1197" y="325.4" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="bold" fill="#193552">（含授权教师）</text>
+  </g>
+  <g id="v14">
+    <rect x="1106.0" y="508.0" width="182" height="110" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="1197" y="570.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="bold" fill="#193552">课程资料负责人</text>
+  </g>
+  <polyline points="211.0,392.52 253,392.52 253,306.5 457.0,306.5" fill="none" stroke="#225B99" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr1)" />
+  <polyline points="457.0,551.5 253,551.5 253,465.48 211.0,465.48" fill="none" stroke="#116D63" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr2)" />
+  <g id="v17">
+    <text x="351" y="257.6" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="18" font-weight="normal" fill="#225B99">提问、作答、笔记</text>
+    <text x="351" y="281.36" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="18" font-weight="normal" fill="#225B99">引用反馈及统计授权</text>
+  </g>
+  <g id="v18">
+    <text x="351" y="592.6" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="18" font-weight="normal" fill="#116D63">回答、原页、图谱</text>
+    <text x="351" y="616.36" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="18" font-weight="normal" fill="#116D63">个人讲义及复习建议</text>
+  </g>
+  <polyline points="1106.0,269.0 863.0,269.0" fill="none" stroke="#225B99" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr1)" />
+  <polyline points="863.0,341.0 1106.0,341.0" fill="none" stroke="#116D63" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr2)" />
+  <g id="v21">
+    <text x="984" y="249.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#225B99">资料版本、重点与处理意见</text>
+  </g>
+  <g id="v22">
+    <text x="984" y="382.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#116D63">发布结果、反馈与班级汇总</text>
+  </g>
+  <polyline points="1197.0,508.0 1197.0,377.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" stroke-dasharray="7 5" />
+  <g id="v24">
+    <rect x="1093.0" y="418.0" width="208" height="52" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+    <text x="1197" y="450.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#455E77">确认授权与教学要求</text>
+  </g>
+  <g id="v25">
+    <text x="975" y="560.9" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#455E77">由获授权的账户</text>
+    <text x="975" y="583.34" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#455E77">执行资料管理操作</text>
+  </g>
+  <g id="v26">
+    <text x="660" y="749.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#455E77">个人记录仅本人可读。教师只查看所管课程中满足参与条件和人数门槛的汇总。</text>
+  </g>
+</svg>

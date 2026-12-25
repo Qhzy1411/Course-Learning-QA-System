@@ -1,0 +1,20 @@
+stateDiagram-v2
+    state "未撤回版本" as Live {
+        [*] --> Pending : 建立版本
+        state "待处理" as Pending
+        state "处理中" as Processing
+        state "处理成功待发布" as Ready
+        state "处理失败" as Failed
+        state "已发布" as Published
+        state "已停用" as Disabled
+        Pending --> Processing : 开始处理
+        Processing --> Ready : 处理成功
+        Processing --> Failed : 处理失败
+        Failed --> Pending : 重试同一文件
+        Ready --> Published : 确认发布 [条件满足]
+        Published --> Disabled : 主动停用
+        Published --> Disabled : 同一资料新版发布
+    }
+    state "已撤回" as Withdrawn
+    Live --> Withdrawn : 撤回 [有权且理由明确]
+    %% 转换编号、条件及状态保持见模型目录和状态转换表。

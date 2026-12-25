@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1410" viewBox="0 0 1100 1410" aria-label="ACT-01-问答活动图">
+<defs><marker id="arrow" markerWidth="12" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L10 5 L1 9" fill="none" stroke="#222" stroke-width="1.8"/></marker></defs>
+<rect width="1100" height="1410" fill="white"/>
+<ellipse cx="300.0" cy="42.0" rx="12.0" ry="12.0" fill="#222" stroke="#222" stroke-width="1.8"/>
+<rect x="110" y="90" width="380" height="80" rx="14" fill="white" stroke="#222" stroke-width="1.8"/>
+<text data-node="input" x="300.0" y="138.4" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="24" fill="#222">在课程页直接提问</text>
+<rect x="110" y="220" width="380" height="80" rx="14" fill="white" stroke="#222" stroke-width="1.8"/>
+<text data-node="validate" x="300.0" y="268.4" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="24" fill="#222">核验学期范围与资料权限</text>
+<rect x="110" y="520" width="380" height="80" rx="14" fill="white" stroke="#222" stroke-width="1.8"/>
+<text data-node="search" x="300.0" y="568.4" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="24" fill="#222">本课混合检索，按需跨课查证</text>
+<rect x="110" y="830" width="380" height="80" rx="14" fill="white" stroke="#222" stroke-width="1.8"/>
+<text data-node="snippets" x="300.0" y="878.4" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="24" fill="#222">列出课程、学期、原句及版本</text>
+<rect x="110" y="1120" width="380" height="80" rx="14" fill="white" stroke="#222" stroke-width="1.8"/>
+<text data-node="generate" x="300.0" y="1168.4" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="24" fill="#222">生成及返回检查（ACT-02）</text>
+<polygon points="300.0,365 340,400.0 300.0,435 260,400.0" fill="white" stroke="#222" stroke-width="1.8"/>
+<polygon points="300.0,680 340,715.0 300.0,750 260,715.0" fill="white" stroke="#222" stroke-width="1.8"/>
+<polygon points="300.0,980 340,1015.0 300.0,1050 260,1015.0" fill="white" stroke="#222" stroke-width="1.8"/>
+<rect x="650" y="360" width="360" height="80" rx="14" fill="white" stroke="#222" stroke-width="1.8"/>
+<text data-node="reject" x="830.0" y="408.4" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="24" fill="#222">提示拒绝原因</text>
+<rect x="650" y="675" width="360" height="80" rx="14" fill="white" stroke="#222" stroke-width="1.8"/>
+<text data-node="none" x="830.0" y="723.4" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="24" fill="#222">提示检索失败或资料不足</text>
+<rect x="650" y="975" width="360" height="100" rx="14" fill="white" stroke="#222" stroke-width="1.8"/>
+<text data-node="only" x="830.0" y="1016.4" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="24" fill="#222">复核权限与资料版本</text>
+<text data-node="only" x="830.0" y="1050.4" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="24" fill="#222">返回片段或更新提示</text>
+<ellipse cx="300.0" cy="1314.0" rx="14.0" ry="14.0" fill="white" stroke="#222" stroke-width="1.8"/>
+<circle cx="300.0" cy="1314.0" r="9.0" fill="#222"/>
+<polyline points="300,54 300,90" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="300,170 300,220" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="300,300 300,365" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="300,435 300,520" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="300,600 300,680" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="300,750 300,830" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="300,910 300,980" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="300,1050 300,1120" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="300,1200 300,1300" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="340,400 650,400" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="340,715 650,715" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="340,1015 650,1015" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="320" y="480" font-family="Microsoft YaHei, sans-serif" font-size="22" font-weight="400" text-anchor="start" fill="#222">[通过]</text>
+<text x="495" y="382" font-family="Microsoft YaHei, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#222">[未通过]</text>
+<text x="320" y="794" font-family="Microsoft YaHei, sans-serif" font-size="22" font-weight="400" text-anchor="start" fill="#222">[检索成功且有片段]</text>
+<text x="495" y="695" font-family="Microsoft YaHei, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#222">[失败或无片段]</text>
+<text x="320" y="1094" font-family="Microsoft YaHei, sans-serif" font-size="22" font-weight="400" text-anchor="start" fill="#222">[检索并回答]</text>
+<text x="495" y="997" font-family="Microsoft YaHei, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#222">[仅检索]</text>
+<ellipse cx="830.0" cy="514.0" rx="14.0" ry="14.0" fill="white" stroke="#222" stroke-width="1.8"/>
+<circle cx="830.0" cy="514.0" r="9.0" fill="#222"/>
+<polyline points="830,440 830,500" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arrow)"/>
+<ellipse cx="830.0" cy="829.0" rx="14.0" ry="14.0" fill="white" stroke="#222" stroke-width="1.8"/>
+<circle cx="830.0" cy="829.0" r="9.0" fill="#222"/>
+<polyline points="830,755 830,815" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arrow)"/>
+<ellipse cx="830.0" cy="1149.0" rx="14.0" ry="14.0" fill="white" stroke="#222" stroke-width="1.8"/>
+<circle cx="830.0" cy="1149.0" r="9.0" fill="#222"/>
+<polyline points="830,1075 830,1135" fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#arrow)"/>
+</svg>

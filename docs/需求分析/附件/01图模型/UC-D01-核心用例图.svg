@@ -1,0 +1,134 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1320" width="1400" height="1320" role="img">
+  <title>UC-D01-核心用例图</title>
+  <defs>
+    <marker id="arr0" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#455E77" />
+    </marker>
+    <marker id="arr1" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#225B99" />
+    </marker>
+    <marker id="arr2" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#116D63" />
+    </marker>
+    <marker id="arr3" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#99551B" />
+    </marker>
+  </defs>
+  <rect width="1400" height="1320" fill="#FFFFFF" />
+  <g id="v2">
+    <rect x="31.0" y="30.0" width="138" height="44" rx="0" fill="#193552" stroke="#193552" stroke-width="2" />
+    <text x="100" y="59.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF">UC-D01</text>
+  </g>
+  <g id="v3">
+    <text x="700.0" y="59.8" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="30" font-weight="bold" fill="#193552">核心用例图</text>
+  </g>
+  <g id="v4">
+    <text x="700.0" y="104.84" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="19" font-weight="normal" fill="#455E77">学生与课程管理员的操作范围    ·    UC-01 至 UC-14</text>
+  </g>
+  <g id="v5">
+    <rect x="195.0" y="137.0" width="1010" height="1060" rx="0" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+  </g>
+  <g id="v6">
+    <text x="700" y="182.28" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="23" font-weight="bold" fill="#193552">面向课程学习的智能问答与知识检索系统</text>
+  </g>
+  <g id="v7">
+    <circle cx="81" cy="611.0" r="12" fill="#FFFFFF" stroke="#193552" stroke-width="2" />
+    <path d="M81 623.0V658.0 M49.0 636.0H113.0 M49.0 690.0L81 658.0L113.0 690.0" stroke="#193552" stroke-width="3" fill="none" stroke-linecap="round" />
+  </g>
+  <g id="v8">
+    <circle cx="1319" cy="611.0" r="12" fill="#FFFFFF" stroke="#193552" stroke-width="2" />
+    <path d="M1319 623.0V658.0 M1287.0 636.0H1351.0 M1287.0 690.0L1319 658.0L1351.0 690.0" stroke="#193552" stroke-width="3" fill="none" stroke-linecap="round" />
+  </g>
+  <g id="v9">
+    <text x="72" y="736.92" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="22" font-weight="bold" fill="#193552">学生</text>
+  </g>
+  <g id="v10">
+    <text x="1329" y="751.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="bold" fill="#193552">课程管理员</text>
+  </g>
+  <g id="v11">
+    <ellipse cx="480" cy="247" rx="210.0" ry="34.0" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+    <text x="480" y="254.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">UC-09   添加课程与管理个人资料</text>
+  </g>
+  <polyline points="113.0,644.0 270.0,247.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" />
+  <g id="v13">
+    <ellipse cx="480" cy="336" rx="210.0" ry="34.0" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+    <text x="480" y="343.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">UC-01   检索、回答与核对原文</text>
+  </g>
+  <polyline points="113.0,644.0 270.0,336.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" />
+  <g id="v15">
+    <ellipse cx="480" cy="425" rx="210.0" ry="34.0" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+    <text x="480" y="432.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">UC-06   跨学期分析综合问题</text>
+  </g>
+  <polyline points="113.0,644.0 270.0,425.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" />
+  <g id="v17">
+    <ellipse cx="480" cy="514" rx="210.0" ry="34.0" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+    <text x="480" y="521.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">UC-11   查阅解题说明与原文依据</text>
+  </g>
+  <polyline points="113.0,644.0 270.0,514.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" />
+  <g id="v19">
+    <ellipse cx="480" cy="603" rx="210.0" ry="34.0" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+    <text x="480" y="610.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">UC-08   完成答后练习与自评</text>
+  </g>
+  <polyline points="113.0,644.0 270.0,603.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" />
+  <g id="v21">
+    <ellipse cx="480" cy="692" rx="210.0" ry="34.0" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+    <text x="480" y="699.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">UC-12   回顾错题与订正</text>
+  </g>
+  <polyline points="113.0,644.0 270.0,692.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" />
+  <g id="v23">
+    <ellipse cx="480" cy="781" rx="210.0" ry="34.0" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+    <text x="480" y="788.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">UC-13   获取个人复习建议</text>
+  </g>
+  <polyline points="113.0,644.0 270.0,781.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" />
+  <g id="v25">
+    <ellipse cx="480" cy="870" rx="210.0" ry="34.0" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+    <text x="480" y="877.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">UC-07   更新个人期末复习讲义</text>
+  </g>
+  <polyline points="113.0,644.0 270.0,870.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" />
+  <g id="v27">
+    <ellipse cx="480" cy="959" rx="210.0" ry="34.0" fill="#EAF8F3" stroke="#116D63" stroke-width="2" />
+    <text x="480" y="966.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">UC-02   反馈引用与查看处理结果</text>
+  </g>
+  <polyline points="113.0,644.0 270.0,959.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" />
+  <polyline points="1287.0,644.0 690.0,959.0" fill="none" stroke="#116D63" stroke-width="2" stroke-linejoin="round" />
+  <g id="v30">
+    <ellipse cx="480" cy="1048" rx="210.0" ry="34.0" fill="#EAF8F3" stroke="#116D63" stroke-width="2" />
+    <text x="480" y="1055.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">UC-10   浏览课程知识图谱</text>
+  </g>
+  <polyline points="113.0,644.0 270.0,1048.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" />
+  <polyline points="1287.0,644.0 690.0,1048.0" fill="none" stroke="#116D63" stroke-width="2" stroke-linejoin="round" />
+  <g id="v33">
+    <ellipse cx="480" cy="1137" rx="210.0" ry="34.0" fill="#EAF8F3" stroke="#116D63" stroke-width="2" />
+    <text x="480" y="1144.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">UC-14   参与统计与分析班级易错题</text>
+  </g>
+  <polyline points="113.0,644.0 270.0,1137.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" />
+  <polyline points="1287.0,644.0 690.0,1137.0" fill="none" stroke="#116D63" stroke-width="2" stroke-linejoin="round" />
+  <g id="v36">
+    <ellipse cx="955" cy="261" rx="195.0" ry="36.0" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+    <text x="955" y="268.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">UC-03   上传与重试处理资料</text>
+  </g>
+  <polyline points="1287.0,644.0 1150.0,261.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" />
+  <g id="v38">
+    <ellipse cx="955" cy="364" rx="195.0" ry="36.0" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+    <text x="955" y="371.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">UC-04   发布新版或停用资料</text>
+  </g>
+  <polyline points="1287.0,644.0 1150.0,364.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" />
+  <g id="v40">
+    <ellipse cx="955" cy="467" rx="195.0" ry="36.0" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+    <text x="955" y="474.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">UC-05   撤回资料</text>
+  </g>
+  <polyline points="1287.0,644.0 1150.0,467.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" />
+  <g id="v42">
+    <ellipse cx="955" cy="570" rx="195.0" ry="36.0" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+    <text x="955" y="577.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">FR-26   设置与取消教学重点</text>
+  </g>
+  <polyline points="1287.0,644.0 1150.0,570.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" />
+  <g id="v44">
+    <text x="969" y="1092.3" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="19" font-weight="normal" fill="#116D63">学生管理本人的统计授权。</text>
+    <text x="969" y="1117.3799999999999" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="19" font-weight="normal" fill="#116D63">教师按课程权限查看汇总。</text>
+  </g>
+  <g id="v45">
+    <text x="700" y="1258.84" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="19" font-weight="normal" fill="#455E77">UC-02 由学生提出反馈，管理员处理，学生查看结果。模型推理由系统内部服务完成。</text>
+  </g>
+</svg>

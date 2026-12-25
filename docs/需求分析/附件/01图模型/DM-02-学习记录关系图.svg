@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="930" viewBox="0 0 1320 930"><title>DM-02-学习记录关系图</title><defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M1 1 L12 7 L1 13" stroke="#222" fill="none" stroke-width="2"/></marker></defs><rect width="1320" height="930" fill="white"/>
+<rect x="47.0" y="76.0" width="246" height="88" rx="0" stroke="#222" stroke-width="1.8" fill="white"/>
+<text x="170" y="128.4" font-size="24" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">课程</text>
+<rect x="537.0" y="76.0" width="246" height="88" rx="0" stroke="#222" stroke-width="1.8" fill="white"/>
+<text x="660" y="128.4" font-size="24" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">问答任务</text>
+<rect x="1027.0" y="76.0" width="246" height="88" rx="0" stroke="#222" stroke-width="1.8" fill="white"/>
+<text x="1150" y="128.4" font-size="24" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">学生</text>
+<rect x="47.0" y="386.0" width="246" height="88" rx="0" stroke="#222" stroke-width="1.8" fill="white"/>
+<text x="170" y="438.4" font-size="24" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">原文片段</text>
+<rect x="537.0" y="386.0" width="246" height="88" rx="0" stroke="#222" stroke-width="1.8" fill="white"/>
+<text x="660" y="438.4" font-size="24" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">题组</text>
+<rect x="1027.0" y="386.0" width="246" height="88" rx="0" stroke="#222" stroke-width="1.8" fill="white"/>
+<text x="1150" y="438.4" font-size="24" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">期末讲义</text>
+<rect x="47.0" y="716.0" width="246" height="88" rx="0" stroke="#222" stroke-width="1.8" fill="white"/>
+<text x="170" y="768.4" font-size="24" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">自测题</text>
+<rect x="537.0" y="716.0" width="246" height="88" rx="0" stroke="#222" stroke-width="1.8" fill="white"/>
+<text x="660" y="768.4" font-size="24" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">作答记录</text>
+<rect x="1027.0" y="716.0" width="246" height="88" rx="0" stroke="#222" stroke-width="1.8" fill="white"/>
+<text x="1150" y="768.4" font-size="24" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">讲义条目</text>
+<polyline points="293,120 537,120" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="415" y="101.35" font-size="21" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">主课与关联课程</text>
+<text x="326" y="150.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">1..*</text>
+<text x="504" y="150.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">0..*</text>
+<polyline points="783,120 1027,120" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="905" y="101.35" font-size="21" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">发起</text>
+<text x="816" y="150.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">0..*</text>
+<text x="994" y="150.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">1</text>
+<polyline points="170,164 170,386" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="251" y="282.35" font-size="21" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">归属</text>
+<text x="209" y="197.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">1</text>
+<text x="209" y="363.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">0..*</text>
+<polyline points="660,164 660,386" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="741" y="282.35" font-size="21" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">生成</text>
+<text x="699" y="197.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">1</text>
+<text x="699" y="363.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">0..*</text>
+<polyline points="1150,164 1150,386" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="1231" y="282.35" font-size="21" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">拥有</text>
+<text x="1189" y="197.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">1</text>
+<text x="1189" y="363.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">0..*</text>
+<polyline points="170,474 170,716" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="251" y="602.35" font-size="21" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">提供依据</text>
+<text x="209" y="507.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">1..*</text>
+<text x="209" y="693.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">0..*</text>
+<polyline points="1150,474 1150,716" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="1231" y="602.35" font-size="21" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">包含</text>
+<text x="1189" y="507.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">1</text>
+<text x="1189" y="693.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">0..*</text>
+<polyline points="783,430 907,430 907,635 1060,635 1060,716" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="979" y="539.35" font-size="21" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">关联练习</text>
+<text x="821" y="462.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">0..*</text>
+<text x="1017" y="675.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">1..*</text>
+<polyline points="293,760 537,760" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="415" y="741.35" font-size="21" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">对应</text>
+<text x="326" y="790.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">1</text>
+<text x="504" y="790.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">0..*</text>
+<polyline points="783,760 1027,760" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="905" y="741.35" font-size="21" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">标记薄弱点</text>
+<text x="816" y="790.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">0..*</text>
+<text x="994" y="790.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">0..*</text>
+<polyline points="594,474 594,572 402,572 402,681 255,681 255,716" fill="none" stroke="#222" stroke-width="1.8"/>
+<text x="489" y="552.35" font-size="21" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">包含</text>
+<text x="560" y="509.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">1</text>
+<text x="320" y="661.65" font-size="19" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">5</text>
+<text x="660" y="886.35" font-size="21" font-family="Microsoft YaHei,sans-serif" text-anchor="middle" fill="#222">主课与关联课分别记录所属学期。有效题组包含 5 题，讲义条目按知识点合并。</text>
+</svg>
