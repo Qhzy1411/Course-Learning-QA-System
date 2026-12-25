@@ -392,14 +392,17 @@ def search():
     student()
     data = body()
     with db("catalog") as c:
-        return lib.search(c, g.user, field(data, "course"), field(data, "q", 1000))
+        return lib.search(
+            c, g.user, field(data, "course"), field(data, "q", 1000), reuse=True
+        )
 
 
 @app.post("/internal/check")
 def check():
     body()
     with db("catalog") as c:
-        live = lib.valid(c, g.user)
+        # The same transaction already selects every accessible live or
+        # stopped version. No need to load lesson titles or count exercises.
         readable = rows(
             c,
             "SELECT d.id,d.state FROM docs d JOIN members m ON m.course=d.course WHERE m.user=? AND (owner='' OR owner=?) AND state IN ('live','stopped')",
@@ -407,7 +410,7 @@ def check():
             g.user,
         )
         return {
-            "stamp": lib.stamp(live),
+            "stamp": lib.stamp(d for d in readable if d["state"] == "live"),
             "courses": [
                 row[0]
                 for row in c.execute(

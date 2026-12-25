@@ -5,15 +5,22 @@ import json
 import os
 import secrets
 import sqlite3
+import threading
 import time
 import uuid
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 
 import requests
 from flask import Flask, Response, g, request
 from waitress import serve
 from werkzeug.exceptions import HTTPException
+
+_local = threading.local()
+# SQLite admits one writer at a time. Serialize short writes in-process so
+# a burst of requests does not trigger SQLite's repeated busy sleeps.
+_write_locks = {name: threading.Lock() for name in ("gateway", "qa")}
+_serving = False
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path(os.getenv("ATLAS_DATA", ROOT / "data"))
@@ -84,16 +91,26 @@ def connect(name):
 
 @contextmanager
 def db(name, write=False):
-    c = connect(name)
+    # Waitress owns a bounded set of threads. Reuse their connections only
+    # between completed transactions, never across threads or nested calls.
+    if not hasattr(_local, "idle"):
+        _local.idle = {}
+    c = _local.idle.pop(name, None) or connect(name)
+    guard = _write_locks.get(name) if write and _serving else None
     try:
-        c.execute("BEGIN IMMEDIATE" if write else "BEGIN")
-        yield c
-        c.commit()
-    except Exception:
-        c.rollback()
-        raise
+        with guard or nullcontext():
+            try:
+                c.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+                yield c
+                c.commit()
+            except BaseException:
+                c.rollback()
+                raise
     finally:
-        c.close()
+        if _serving and not c.in_transaction and name not in _local.idle:
+            _local.idle[name] = c
+        else:
+            c.close()
 
 
 def schema(name, sql):
@@ -161,6 +178,8 @@ def service(name):
 
 
 def run(app):
+    global _serving
+    _serving = True
     if len(KEY) < 32:
         raise RuntimeError("请使用 python start.py 或配置 ATLAS_SECRET")
     serve(
@@ -168,6 +187,13 @@ def run(app):
         host=os.getenv("ATLAS_BIND", "127.0.0.1"),
         port=BASE + NAMES.index(app.name),
         threads=18 if app.name != "model" else 3,
+        # Allow a burst of students to wait in the socket backlog. Windows
+        # select() supports at most 512 sockets in one dispatcher.
+        connection_limit=504 if app.name == "gateway" else 100,
+        # Keep the channel alive across the maximum 16s polling interval
+        # plus the time a burst may spend waiting for its first response.
+        channel_timeout=40 if app.name == "gateway" else 55,
+        cleanup_interval=1,
         max_request_body_size=29 * 1024 * 1024,
     )
 
@@ -183,16 +209,19 @@ def call(name, path, data=None, timeout=4, method=None):
     verb = method or ("POST" if data is not None else "GET")
     for attempt in range(2):
         try:
-            with requests.Session() as client:
-                client.trust_env = False
-                r = client.request(
-                    verb,
-                    address(name) + path,
-                    headers=headers,
-                    json=data,
-                    timeout=(0.7, timeout),
-                    allow_redirects=False,
-                )
+            if not hasattr(_local, "http"):
+                _local.http = requests.Session()
+                _local.http.trust_env = False
+            # Pool sockets only. Identity is supplied afresh for every call.
+            _local.http.cookies.clear()
+            r = _local.http.request(
+                verb,
+                address(name) + path,
+                headers=headers,
+                json=data,
+                timeout=(0.7, timeout),
+                allow_redirects=False,
+            )
             if (
                 name == "catalog"
                 and path.startswith("/page/")

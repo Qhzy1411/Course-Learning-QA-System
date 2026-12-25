@@ -1,5 +1,7 @@
 import re
 
+from .recent import RecentResults
+
 from .ordering import arrange
 from .common import digest, now, one, rows, schema, uid
 
@@ -235,9 +237,38 @@ BRIDGES = {
 }
 
 
-def search(c, user, key, q):
+shared_search = RecentResults(seconds=15)
+
+
+def search(c, user, key, q, *, reuse=False):
     course = membership(c, user, key)
-    all_docs = valid(c, user)
+    if reuse:
+        # A fresh authorization query is cheaper than loading, sorting and
+        # counting exercises in every document on a cache hit.
+        scope = c.execute(
+            """SELECT d.id,d.course,k.term,d.owner FROM docs d
+            JOIN members m ON m.course=d.course JOIN courses k ON k.id=m.course
+            WHERE m.user=? AND (d.owner='' OR d.owner=?) AND d.state='live'
+            ORDER BY d.id""",
+            (user, user),
+        ).fetchall()
+        if all(not d["owner"] for d in scope):
+            from .semantic import encoder
+
+            token = digest(
+                str((key, course["term"], q, list(map(tuple, scope)), bool(encoder)))
+            )
+            hits = shared_search.get(token)
+            if hits is not None:
+                return hits
+            result = _search(c, course, valid(c, user), key, q)
+            if result["refs"]:
+                shared_search.put(token, result)
+            return result
+    return _search(c, course, valid(c, user), key, q)
+
+
+def _search(c, course, all_docs, key, q):
     policy = bool(POLICY.search(q))
     candidates = [
         d

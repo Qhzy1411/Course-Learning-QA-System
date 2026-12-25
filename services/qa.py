@@ -9,6 +9,7 @@ import time
 from flask import g
 
 from . import delivery
+from .recent import RecentResults
 from .common import (
     Problem,
     body,
@@ -36,6 +37,8 @@ CREATE TABLE IF NOT EXISTS tasks(id TEXT PRIMARY KEY, user TEXT, course TEXT, re
  fingerprint TEXT, question TEXT, mode TEXT, parent TEXT, started INT, state TEXT,
  answer TEXT DEFAULT '', refs TEXT DEFAULT '[]', trace TEXT, pinned INT DEFAULT 0,UNIQUE(user,request_key));
 CREATE TABLE IF NOT EXISTS snapshots(task TEXT PRIMARY KEY,stamp TEXT,documents TEXT);
+CREATE INDEX IF NOT EXISTS waiting ON tasks(started) WHERE state='queued';
+CREATE INDEX IF NOT EXISTS active_asks ON tasks(user) WHERE mode='ask' AND state IN ('running','queued');
 CREATE INDEX IF NOT EXISTS by_user ON tasks(user,course,started);
 """,
 )
@@ -61,9 +64,10 @@ class Breaker:
                 float(os.getenv("ATLAS_TIMEOUT", "30")),
             )["answer"]
         except Problem as e:
+            if e.status == 429:
+                return "queued", ""
             with self.lock:
-                if e.status != 429:
-                    self.failures += 1
+                self.failures += 1
                 if self.failures >= 3:
                     self.blocked = time.monotonic() + 15
             return ("timeout" if e.status == 504 else "unavailable"), ""
@@ -93,7 +97,136 @@ class Breaker:
 breaker = Breaker()
 
 
-def decide(q, refs):
+# The task table is also the durable FIFO. Never keep a service thread waiting
+# for another student's generation. Only a single worker owns queued jobs.
+wakeup = threading.Event()
+generation = threading.Lock()
+reuse_answers = RecentResults(seconds=60)
+QUEUE_LIMIT = 1200
+MAX_WAIT = 3600
+
+
+def generate(q, refs, *, shared, background):
+    token = None
+    if shared and all(not ref.get("owner") for ref in refs):
+        token = digest(dumps([q, refs]))
+        hit = reuse_answers.get(token)
+        if hit:
+            return hit
+    if not generation.acquire(blocking=False):
+        return "queued", ""
+    try:
+        if token:
+            hit = reuse_answers.get(token)
+            if hit:
+                return hit
+        if not background:
+            with db("qa") as c:
+                if c.execute(
+                    "SELECT 1 FROM tasks WHERE state='queued' LIMIT 1"
+                ).fetchone():
+                    return "queued", ""
+        result = breaker.answer(q, refs)
+        if token and result[0] == "answered":
+            reuse_answers.put(token, result)
+        return result
+    finally:
+        generation.release()
+
+
+def next_job():
+    with db("qa") as c:
+        row = c.execute("""SELECT t.*,s.stamp FROM tasks t
+          JOIN snapshots s ON t.id=s.task WHERE t.state='queued'
+          ORDER BY t.started,t.rowid LIMIT 1""").fetchone()
+        if not row:
+            return None
+        job = dict(row)
+        if job["parent"]:
+            parent = c.execute(
+                """SELECT question,state FROM tasks WHERE id=? AND user=?
+             AND course=? AND state NOT IN ('deleted','withdrawn')""",
+                (job["parent"], job["user"], job["course"]),
+            ).fetchone()
+            if not parent:
+                job["stamp"] = None
+            elif parent[1] == "answered" and parent[0] != job["question"]:
+                job["question"] = (parent[0][:200] + "。追问：" + job["question"])[
+                    :1000
+                ]
+    return job
+
+
+def complete(job):
+    g.user, g.role, g.trace = job["user"], "student", job["trace"]
+    refs = json.loads(job["refs"])
+
+    def current():
+        scope = snapshot()
+        return (
+            job["course"] in scope["courses"]
+            and scope["stamp"] == job["stamp"]
+            and all(scope["states"].get(r["id"]) == "live" for r in refs)
+        )
+
+    if now() - job["started"] > MAX_WAIT:
+        state, answer = "timeout", ""
+    elif not current():
+        state, answer = "changed", ""
+    else:
+        state, answer = decide(
+            job["question"], refs, shared=not job["parent"], background=True
+        )
+        if state == "queued":
+            return False
+        if not current():
+            state, answer = "changed", ""
+    with db("qa", True) as c:
+        c.execute(
+            """UPDATE tasks SET state=?,answer=?,refs=?
+            WHERE id=? AND user=? AND state='queued'""",
+            (
+                state,
+                answer,
+                "[]" if state == "changed" else job["refs"],
+                job["id"],
+                g.user,
+            ),
+        )
+    return True
+
+
+def work():
+    failed_id, attempts = None, 0
+    while True:
+        job = None
+        wakeup.clear()
+        try:
+            job = next_job()
+            if not job:
+                wakeup.wait(2)
+                continue
+            if failed_id == job["id"] and attempts >= 3:
+                with db("qa", True) as c:
+                    c.execute(
+                        "UPDATE tasks SET state='unavailable' WHERE id=? AND state='queued'",
+                        (failed_id,),
+                    )
+                continue
+            with app.app_context():
+                done = complete(job)
+                failed_id, attempts = None, 0
+                if not done:
+                    time.sleep(0.15)
+        except Exception as exc:
+            if job:
+                attempts = attempts + 1 if failed_id == job["id"] else 1
+                failed_id = job["id"]
+            app.logger.warning("Queue retry: %s", type(exc).__name__)
+            time.sleep(1)
+
+
+def decide(q, refs, *, shared=True, background=False):
     if not refs:
         return "missing", ""
     if re.search(
@@ -121,7 +254,7 @@ def decide(q, refs):
             re.search(r"月|星期|周[一二三四五六日]|\d:\d", r["text"]) for r in matched
         ):
             return "missing", ""
-    state, answer = breaker.answer(q, refs)
+    state, answer = generate(q, refs, shared=shared, background=background)
     if state not in ("missing", "answered"):
         return state, answer
     if len({r["course"] for r in refs}) < 2:
@@ -218,6 +351,8 @@ def view(t, scope):
             r["state"] = states[r["id"]]
         t["refs"] = refs
         t["stale"] = any(r["state"] != "live" for r in refs)
+        if t["state"] == "queued" and t["stale"]:
+            t.update(state="changed", answer="", refs=[])
     return t
 
 
@@ -257,6 +392,24 @@ def reserve(data):
         if existing:
             require(existing["fingerprint"] == mark, "请求标识已用于其他问题", 409)
             return existing["id"], None
+        if mode == "ask":
+            require(
+                c.execute(
+                    "SELECT count(*) FROM tasks WHERE mode='ask' AND state IN ('running','queued')"
+                ).fetchone()[0]
+                < QUEUE_LIMIT,
+                "当前排队人数较多，请稍后提交",
+                429,
+            )
+            require(
+                c.execute(
+                    "SELECT count(*) FROM tasks WHERE user=? AND mode='ask' AND state IN ('running','queued')",
+                    (g.user,),
+                ).fetchone()[0]
+                < 5,
+                "请先等待已有问题完成",
+                429,
+            )
         key = uid()
         c.execute(
             "INSERT INTO tasks(id,user,course,request_key,fingerprint,question,mode,parent,started,state,trace) VALUES(?,?,?,?,?,?,?,?,?,'running',?)",
@@ -273,7 +426,7 @@ def reserve(data):
                 g.trace,
             ),
         )
-    return key, (course, q[:1000], mode)
+    return key, (course, q[:1000], mode, not parent)
 
 
 def invalidate(key):
@@ -290,7 +443,7 @@ def ask():
     key, params = reserve(body())
     if not params:
         return read_task(key)
-    course, q, mode = params
+    course, q, mode, shared = params
 
     try:
         res = call("catalog", "/search", {"course": course, "q": q}, timeout=2)
@@ -303,9 +456,10 @@ def ask():
         elif mode == "search":
             state = "found"
         else:
-            state, answer = decide(q, refs)
-        scope = snapshot()
-        if scope["stamp"] != res["stamp"]:
+            state, answer = decide(q, refs, shared=shared)
+        # Only generation adds a long delay between retrieval and persistence.
+        # A plain lookup revalidates once, immediately before returning it.
+        if mode == "ask" and snapshot()["stamp"] != res["stamp"]:
             state, answer, refs = "changed", "", []
     except Exception:
         with db("qa", True) as c:
@@ -314,23 +468,27 @@ def ask():
                 (key,),
             )
         raise
+    encoded = dumps(refs)
+    versions = dumps(res["versions"])
     with db("qa", True) as c:
         require(
             c.execute(
-                "SELECT 1 FROM tasks WHERE id=? AND state='running'", (key,)
-            ).fetchone(),
+                "UPDATE tasks SET state=?,answer=?,refs=? WHERE id=? AND state='running'",
+                (state, answer, encoded, key),
+            ).rowcount,
             "任务已失效",
             409,
         )
         c.execute(
             "INSERT OR REPLACE INTO snapshots VALUES(?,?,?)",
-            (key, res["stamp"], dumps(res["versions"])),
+            (key, res["stamp"], versions),
         )
-        c.execute(
-            "UPDATE tasks SET state=?,answer=?,refs=? WHERE id=? AND state='running'",
-            (state, answer, dumps(refs), key),
-        )
-    current = read_task(key)
+    if state == "queued":
+        wakeup.set()
+    scope = snapshot()
+    if mode == "search" and scope["stamp"] != res["stamp"]:
+        return invalidate_stale(key)
+    current = read_task(key, scope)
     if current.get("stale"):
         return invalidate_stale(key)
     return current
@@ -432,4 +590,5 @@ if __name__ == "__main__":
 
     register(app, "qa")
     delivery.start(app)
+    threading.Thread(target=work, daemon=True, name="qa-worker").start()
     run(app)

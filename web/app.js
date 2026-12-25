@@ -97,7 +97,8 @@ const stateText = {
   timeout: "回答生成超时，可以先阅读下方原文。",
   changed: "课程资料已更新，请重新检索。",
   withdrawn: "相关资料已撤回，回答及引用已隐藏。",
-  running: "正在整理回答，请稍后刷新。",
+  running: "正在检索资料…",
+  queued: "回答已排队，可先阅读原文。完成后会自动显示，也可稍后从历史问答查看。",
   uncertain: "回答依据无法核实，请直接检查以下原文。",
   unavailable: "本地模型暂不可用，请先查阅原文或稍后重试。",
   conflict: "不同资料的要求可能有分歧，请对照任务和适用范围，向任课教师核实。",
@@ -237,6 +238,30 @@ function frame() {
  ${admin ? "" : button("add", icon("plus") + "添加课程", "", "add")}</aside>
  <main>${course ? `<div class="spread wrap"><h1>${esc(course.name)}</h1>${button("upload", icon("plus") + (admin ? "上传版本" : "导入资料"), "", "outline")}</div><div class="tabs">${tabs.map((t) => button("tab", t, t, tab === t ? "active" : "")).join("")}</div><div id="page">正在读取…</div>` : empty("这个学期还没有课程", admin ? "切换学期查看已有课程。" : "点击「添加课程」建立自己的学习空间。")}</main></div>`;
 }
+async function followAnswer(id, version) {
+  let delay = 1500;
+  while (version === epoch && task?.id === id) {
+    await new Promise((resolve) => setTimeout(resolve, delay + Math.random() * 1000));
+    if (version !== epoch || task?.id !== id) return;
+    try {
+      const current = await api("qa/task/" + id);
+      if (version !== epoch || task?.id !== id) return;
+      if (!["running", "queued"].includes(current.state)) {
+        task = current;
+        result = null;
+        const draft = $("#ask textarea")?.value;
+        const rendering = show();
+        if (task?.id === id && draft && $("#ask textarea"))
+          $("#ask textarea").value = draft;
+        await rendering;
+        return;
+      }
+    } catch (e) {
+      if (version !== epoch || !user) return;
+    }
+    delay = Math.min(15000, delay * 1.6);
+  }
+}
 async function show(t = tab) {
   tab = t;
   const n = ++epoch;
@@ -273,6 +298,8 @@ async function show(t = tab) {
   if (t === "引用反馈") html = feedback((await api("study/feedback")).items);
   if (n !== epoch) return;
   $("#page").innerHTML = html;
+  if (t === "学习首页" && ["running", "queued"].includes(task?.state))
+    followAnswer(task.id, n);
   if (
     t === "学习首页" &&
     task?.state === "answered" &&
@@ -335,7 +362,7 @@ function answer() {
   return `<div class="spread space wrap"><h2 class="question">${esc(t.question)}</h2>${button("clear", "收起结果", "", "link")}</div>
  <div class="card stack"><div class="spread wrap"><strong>${t.id.startsWith("demo") ? "模拟问答 · " : ""}${esc(stateText[t.state] || "任务中断，请重试")}</strong>${t.stale ? '<span class="pill amber">已停用 · 历史快照</span>' : ""}</div>
  ${cite ? `<div class="answer">${cite}</div>` : ""}${explanation(t)}
- <div class="row wrap">${live ? button("jump", "开始自测 · 5 题", "", "primary") + button("follow", "继续追问", "", "outline") : ""}${!["withdrawn", "running"].includes(t.state) ? button("retry", live ? "重新回答" : t.state === "found" ? "根据原文回答" : "重新查询", "", "link") : ""}</div></div>
+ <div class="row wrap">${live ? button("jump", "开始自测 · 5 题", "", "primary") + button("follow", "继续追问", "", "outline") : ""}${!["withdrawn", "running", "queued"].includes(t.state) ? button("retry", live ? "重新回答" : t.state === "found" ? "根据原文回答" : "重新查询", "", "link") : ""}</div></div>
  ${t.refs.length ? `<h2 class="space">原文依据 · ${t.refs.length}</h2><div class="card">${t.refs.map((r, i) => `<div id="ref${i + 1}" class="item"><div class="row wrap"><span class="pill ${r.course === course.id ? "" : "green"}">${terms[r.term - 1]} · ${esc(r.name)}</span><small>${r.course === course.id ? "主课" : "关联原理"}${r.match ? " · " + esc(r.match) : ""}${r.owner ? " · 个人资料" : ""}${r.state === "stopped" ? " · 已停用快照" : ""}</small></div><h3>[${i + 1}] ${esc(r.title)} · v${r.ver} · ${esc(r.loc)}</h3><div class="quote">${markup(r.text)}</div><div class="row wrap">${r.state === "live" ? button("read", "打开原页", r.id + ":" + r.page, "link") : ""}${!r.owner ? button("feedback", "反馈这条引用", r.page) : ""}</div></div>`).join("")}</div>` : ""}
  ${live ? `<div id="practice" class="space">${result ? quizResult(result) : "正在整理五道题…"}</div>` : ""}`;
 }
