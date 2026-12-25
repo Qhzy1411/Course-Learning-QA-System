@@ -68,7 +68,7 @@ def test_graph_distinguishes_same_page_from_teaching_relations(catalog):
     nodes = {n["name"]: n for n in graph["nodes"]}
     assert set(nodes) == {"队列", "栈"} and nodes["队列"]["count"] == 1
     assert [x["doc"] for x in nodes["队列"]["related"]] == [prior]
-    c.execute("UPDATE docs SET state='disabled' WHERE id=?", (main,))
+    c.execute("UPDATE docs SET state='stopped' WHERE id=?", (main,))
     assert not read()["nodes"] and not read()["edges"]
 
 
@@ -351,3 +351,52 @@ def test_question_direction_condition_and_retry():
     rows = group_questions(items, {})
     assert [r["id"] for r in rows] == [5, 4, 3]
     assert [r["ask_count"] for r in rows] == [1, 1, 2]
+
+
+def test_quiz_mixes_skips_self_assessment_and_retries(learning_session, monkeypatch):
+    act, state = learning_session
+    ref = dict(
+        id="doc",
+        page=1,
+        title="结构",
+        loc="1",
+        text="队列在一端添加元素，在另一端移除元素。",
+    )
+    task = dict(
+        id="q",
+        parent=None,
+        state="answered",
+        refs=[ref],
+        answer="队列。[1]",
+        question="什么是队列",
+        started=1,
+    )
+    original = learning.call
+
+    def history(service, path, *args, **kwargs):
+        if service == "qa":
+            return {"items": [task, dict(task, id="q2", started=2)]}
+        return original(service, path, *args, **kwargs)
+
+    monkeypatch.setattr(learning, "call", history)
+    with common.db("study", True) as c:
+        for i, grades in enumerate(
+            [
+                ["复习", "跳过", "复习", "跳过", "跳过"],
+                ["掌握", "跳过", "掌握", "跳过", "跳过"],
+            ]
+        ):
+            c.execute(
+                "INSERT INTO runs VALUES (?,?,?,?,?,?,?,?)",
+                (str(i), "q", "a", "[]", "[]", common.dumps(grades), i + 3, str(i)),
+            )
+    stats = act("a", "insights")
+    assert stats["asks"] == 2 and stats["questions"] == 1
+    assert stats["practiced"] == 2 and stats["objective"] == 1
+    assert len(stats["mistakes"]) == 2 and all(
+        m["state"] == "已订正" for m in stats["mistakes"]
+    )
+    assert stats["topics"][0]["next_correct"] == stats["topics"][0]["retried"] == 1
+    state["doc"] = "stopped"
+    expired = act("a", "insights")
+    assert not expired["mistakes"] and not expired["timeline"] and not expired["asks"]
