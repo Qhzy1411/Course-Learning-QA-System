@@ -231,3 +231,54 @@ def test_backfill_and_same_chapter_order():
         "幻灯片 2",
         "幻灯片 10",
     ]
+
+
+def test_search_cache_authorization_and_withdrawal(http):
+    from services import delivery
+
+    delivery.setup("catalog")
+    key = upload(http, "星河调度原理属于共享课程资料。")["id"]
+    assert publish(http, key).status_code == 200
+    q = dict(course="se", q="星河调度原理")
+
+    def refs(user):
+        return {r["id"] for r in http("/search", q, user).json["refs"]}
+
+    assert key in refs("peer")
+    assert key in refs("student")
+    private = upload(http, "星河调度原理是本人学习记录。", "student")["id"]
+    assert private in refs("student")
+    assert private not in refs("peer")
+    assert (
+        http(
+            "/change/" + key, dict(action="withdraw", reason="课程授权终止")
+        ).status_code
+        == 200
+    )
+    assert key not in refs("peer") and key not in refs("student")
+    with common.db("catalog", True) as c:
+        c.execute("DELETE FROM members WHERE user='peer' AND course='se'")
+    assert http("/search", q, "peer").status_code == 404
+
+
+def test_snapshot_matches_retrieval_scope(http):
+    doc = upload(http, "服务调度与资料快照的校验。")["id"]
+    assert publish(http, doc).status_code == 200
+    personal = upload(http, "服务调度的私人备注。", "student")["id"]
+
+    def scope(user):
+        check = http("/internal/check", {}, user).json
+        result = http("/search", dict(course="se", q="服务调度"), user).json
+        assert check["stamp"] == result["stamp"]
+        return check
+
+    before = scope("student")
+    assert before["states"][personal] == "live"
+    assert personal not in scope("peer")["states"]
+    assert (
+        http("/change/" + doc, dict(action="stop", reason="课程换版")).status_code
+        == 200
+    )
+    after = scope("student")
+    assert after["states"][doc] == "stopped" and before["stamp"] != after["stamp"]
+    assert scope("peer")["stamp"] != after["stamp"]

@@ -155,7 +155,12 @@ def main():
                 for mode, state in [("ask", "unavailable"), ("search", "found")]:
                     t = send(
                         "qa/ask",
-                        dict(course="ds", q="队列", mode=mode, key=uuid.uuid4().hex),
+                        dict(
+                            course="ds",
+                            q="队列的先进先出特性如何理解？",
+                            mode=mode,
+                            key=uuid.uuid4().hex,
+                        ),
                     )
                     assert t["state"] == state and t["refs"], (mode, t["state"])
                 print("Inference offline: degraded answer and direct search passed")

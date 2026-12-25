@@ -19,12 +19,19 @@ class TestGenerator(BaseHTTPRequestHandler):
     __test__ = False
     entered = threading.Event()
     resume = threading.Event()
+    busy = threading.Event()
 
     def log_message(self, *args):
         pass
 
     def do_POST(self):
         data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if "限额场景" in data["q"] and self.busy.is_set():
+            self.send_response(429)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b'{"error":"busy"}')
+            return
         if "等待" in data["q"]:
             self.entered.set()
             self.resume.wait(3)
@@ -590,3 +597,160 @@ def test_private_note_without_any_question(system):
     a("catalog/focus/" + doc, status=403)
     s("catalog/change/" + doc, dict(action="withdraw"))
     assert text not in str(s("study/guide/cc"))
+
+
+@pytest.mark.parametrize(
+    "length,status",
+    [(0, 400), (1, 200), (2, 200), (999, 200), (1000, 200), (1001, 400)],
+)
+def test_question_length_boundary(system, length, status):
+    student, _, _, _ = system
+    result = student("qa/ask", query(("队列" * 501)[:length], mode="search"), status)
+    if status == 200:
+        assert result["state"] == ("missing" if length == 1 else "found")
+
+
+@pytest.mark.parametrize("field,value", [("q", "   "), ("q", 42), ("mode", "other")])
+def test_invalid_question_class(system, field, value):
+    student, _, _, _ = system
+    student("qa/ask", {**query(mode="search"), field: value}, 400)
+
+
+def test_first_retry_is_immutable(system):
+    s, peer, _, _ = system
+    task = s("qa/ask", query("队列"))
+    path = "study/quiz/" + task["id"]
+    try:
+        for idx, answer in enumerate(["C", "C", "A"]):
+            payload = dict(key=f"first-retry-{idx}", answers=[answer, "", "", "", ""])
+            s(path, payload)
+            s(path, payload)
+        report = s("study/insights/ds")
+        item = next(x for x in report["mistakes"] if x.get("task") == task["id"])
+        assert (item["tries"], item["misses"], item["state"]) == (3, 2, "已订正")
+        assert item["next_outcome"] == "需巩固"
+        topic = next(r for r in report["topics"] if r["name"] == "队列")
+        assert topic["retried"] == 1 and topic["next_correct"] == 0
+        assert task["id"] not in str(peer("study/insights/ds"))
+    finally:
+        s("qa/delete/" + task["id"], {})
+    assert task["id"] not in str(s("study/insights/ds"))
+
+
+def wait_answer(client, key):
+    for _ in range(100):
+        res = client("qa/task/" + key)
+        if res["state"] not in ("queued", "running"):
+            return res
+        time.sleep(0.05)
+    pytest.fail("queue did not drain")
+
+
+@pytest.mark.parametrize("change", ["normal", "delete", "stop", "withdraw"])
+def test_busy_model_queue(system, change):
+    s, peer, a, _ = system
+    # Use a different document and query for each case to prevent a cache hit.
+    doc = upload(a, "排队场景" + change, "循环队列采用先进先出原则。" + change)
+    publish(a, doc)
+    TestGenerator.resume.clear()
+    TestGenerator.entered.clear()
+    with ThreadPoolExecutor(1) as pool:
+        running = pool.submit(s, "qa/ask", query("队列等待 " + change, "se"))
+        try:
+            assert TestGenerator.entered.wait(3)
+            data = query("循环队列 " + change, "se")
+            queued = peer("qa/ask", data)
+            key = queued["id"]
+            assert (
+                queued["state"] == "queued" and queued["refs"] and not queued["answer"]
+            )
+            assert peer("qa/ask", data)["id"] == key
+            s("qa/task/" + key, status=404)
+            if change == "delete":
+                peer("qa/delete/" + key, {})
+            elif change in ("stop", "withdraw"):
+                a("catalog/change/" + doc, dict(action=change, reason="课堂换版"))
+        finally:
+            TestGenerator.resume.set()
+        running.result()
+    if change == "delete":
+        peer("qa/task/" + key, status=404)
+    else:
+        result = wait_answer(peer, key)
+        if change == "normal":
+            assert result["state"] == "answered" and result["answer"] and result["refs"]
+        else:
+            assert result["state"] in ("changed", "withdrawn")
+            assert not result["answer"] and not result["refs"]
+    if change in ("delete", "normal"):
+        a("catalog/change/" + doc, dict(action="withdraw", reason="清理测试资料"))
+
+
+def test_model_429_and_student_quota(system):
+    student, peer, _, _ = system
+    questions = [query("队列限额场景" + str(n)) for n in range(6)]
+    TestGenerator.busy.set()
+    try:
+        keys = [student("qa/ask", question)["id"] for question in questions[:5]]
+        assert student("qa/ask", questions[0])["id"] == keys[0]
+        student("qa/ask", questions[5], 429)
+        other = peer("qa/ask", questions[5])
+        assert other["state"] == "queued"
+        assert student("qa/ask", query("队列", mode="search"))["state"] == "found"
+    finally:
+        TestGenerator.busy.clear()
+    assert all(wait_answer(student, key)["state"] == "answered" for key in keys)
+    assert wait_answer(peer, other["id"])["state"] == "answered"
+
+
+def test_restart_drains_persisted_queue(tmp_path, monkeypatch):
+    import start
+
+    passwords = {u: secrets.token_urlsafe(18) for u in ("student", "peer", "admin")}
+    for u, v in passwords.items():
+        monkeypatch.setenv("ATLAS_" + u.upper() + "_PASSWORD", v)
+    for k, v in dict(
+        ATLAS_DATA=str(tmp_path),
+        ATLAS_PORT="19760",
+        ATLAS_COURSE_KEY="",
+        ATLAS_NO_MODEL="1",
+        ATLAS_SHOWCASE="0",
+        NO_PROXY="localhost,127.0.0.1",
+    ).items():
+        monkeypatch.setenv(k, v)
+    monkeypatch.setattr(start, "BASE", 19760)
+
+    def login(url, session):
+        r = session.post(
+            url + "/api/login",
+            json=dict(user="student", password=passwords["student"]),
+            timeout=6,
+        )
+        r.raise_for_status()
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), TestGenerator) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        monkeypatch.setenv("ATLAS_URL_MODEL", f"http://127.0.0.1:{server.server_port}")
+        TestGenerator.busy.set()
+        try:
+            with start.cluster() as (url, _), requests.Session() as session:
+                login(url, session)
+                t = session.post(
+                    url + "/api/qa/ask", json=query("队列限额场景重启"), timeout=6
+                ).json()
+                assert t["state"] == "queued" and t["refs"]
+            TestGenerator.busy.clear()
+            with start.cluster() as (url, _), requests.Session() as session:
+                login(url, session)
+                for _ in range(60):
+                    result = session.get(
+                        url + "/api/qa/task/" + t["id"], timeout=6
+                    ).json()
+                    if result["state"] != "queued":
+                        break
+                    time.sleep(0.1)
+                assert result["id"] == t["id"] and result["state"] == "answered"
+                assert result["refs"] == t["refs"] and result["answer"]
+        finally:
+            TestGenerator.busy.clear()
+            server.shutdown()

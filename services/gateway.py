@@ -56,7 +56,22 @@ with db("gateway", True) as c:
                 ),
             )
 lock = threading.Lock()
-recent = []
+# Independent account budgets avoid a classroom sharing one login allowance.
+recent = {}
+password_slots = threading.BoundedSemaphore(6)
+
+
+def reserve_login(user):
+    stamp = time.monotonic()
+    with lock:
+        for name in list(recent):
+            if recent[name][-1] <= stamp - 60:
+                del recent[name]
+        require(user in recent or len(recent) < 4096, "登录繁忙，请稍后重试", 429)
+        times = recent.setdefault(user, [])
+        times[:] = [t for t in times if stamp - t < 60]
+        require(len(times) < 25, "该账号登录过于频繁，请稍后重试", 429)
+        times.append(stamp)
 
 
 @app.before_request
@@ -109,11 +124,9 @@ def log_response(r):
 
 @app.post("/api/login")
 def login():
-    with lock:
-        recent[:] = [t for t in recent if time.monotonic() - t < 60]
-        require(len(recent) < 25, "登录过于频繁", 429)
-        recent.append(time.monotonic())
     data = body()
+    account = field(data, "user", 30)
+    reserve_login(account)
     if login_digest:
         provided = data.get("course_key")
         require(
@@ -124,14 +137,13 @@ def login():
             401,
         )
     with db("gateway") as c:
-        u = c.execute(
-            "SELECT * FROM users WHERE id=?", (field(data, "user", 30),)
-        ).fetchone()
-    require(
-        u and check_password_hash(u["password"], field(data, "password", 128)),
-        "账号或密码有误",
-        401,
-    )
+        u = c.execute("SELECT * FROM users WHERE id=?", (account,)).fetchone()
+    with password_slots:
+        require(
+            u and check_password_hash(u["password"], field(data, "password", 128)),
+            "账号或密码有误",
+            401,
+        )
     token = secrets.token_urlsafe(32)
     g.user = u["id"]
     with db("gateway", True) as c:

@@ -1,0 +1,160 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 1480" width="1300" height="1480" role="img">
+  <title>ACT-04-个人订正与班级讲评</title>
+  <defs>
+    <marker id="arr0" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#455E77" />
+    </marker>
+    <marker id="arr1" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#225B99" />
+    </marker>
+    <marker id="arr2" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#116D63" />
+    </marker>
+    <marker id="arr3" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#99551B" />
+    </marker>
+  </defs>
+  <rect width="1300" height="1480" fill="#FFFFFF" />
+  <g id="v2">
+    <rect x="31.0" y="30.0" width="138" height="44" rx="0" fill="#193552" stroke="#193552" stroke-width="2" />
+    <text x="100" y="59.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="bold" fill="#FFFFFF">ACT-04</text>
+  </g>
+  <g id="v3">
+    <text x="650.0" y="59.8" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="30" font-weight="bold" fill="#193552">个人订正与班级讲评</text>
+  </g>
+  <g id="v4">
+    <text x="650.0" y="104.84" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="19" font-weight="normal" fill="#455E77">同一条作答记录在个人学习与班级讲评中的不同用途    ·    UC-12 至 UC-14</text>
+  </g>
+  <g id="v5">
+    <ellipse cx="650" cy="146" rx="11.0" ry="11.0" fill="#193552" stroke="#193552" stroke-width="2" />
+  </g>
+  <g id="v6">
+    <rect x="325.0" y="181.0" width="650" height="86" rx="12" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+    <text x="650" y="218.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">核对题目版本、作答人和请求标识</text>
+    <text x="650" y="244.39999999999998" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">重复提交沿用原结果，失效题目不计入分析</text>
+  </g>
+  <g id="v7">
+    <rect x="310.0" y="301.0" width="680" height="8" rx="0" fill="#193552" stroke="#193552" stroke-width="2" />
+  </g>
+  <polyline points="650.0,157.0 650.0,181.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="650.0,267.0 650.0,301.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <g id="v10">
+    <text x="453" y="355.56" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="21" font-weight="bold" fill="#225B99">本人学习记录</text>
+  </g>
+  <g id="v11">
+    <text x="847" y="355.56" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="21" font-weight="bold" fill="#225B99">课程讲评统计</text>
+  </g>
+  <g id="v12">
+    <rect x="58.0" y="375.0" width="524" height="90" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="320" y="414.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">按题整理作答顺序，区分客观判分与自评</text>
+    <text x="320" y="440.4" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">按知识点归集提问次数和练习情况</text>
+  </g>
+  <g id="v13">
+    <rect x="58.0" y="522.0" width="524" height="90" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="320" y="561.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">保留首次错答后的下一次客观作答结果</text>
+    <text x="320" y="587.4000000000001" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">以最近作答更新当前订正状态</text>
+  </g>
+  <g id="v14">
+    <polygon points="320,671.0 348.0,696 320,721.0 292.0,696" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+  </g>
+  <g id="v15">
+    <rect x="58.0" y="775.0" width="524" height="94" rx="12" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+    <text x="320" y="816.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">选取需巩固题目，结合解析与同主题表现</text>
+    <text x="320" y="842.4000000000001" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">生成复习建议，模型不可用时给出普通提示</text>
+  </g>
+  <g id="v16">
+    <rect x="58.0" y="933.0" width="524" height="90" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="320" y="972.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">复核当前记录，学生查阅解析并重练</text>
+    <text x="320" y="998.4000000000001" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">下一次作答单独记录</text>
+  </g>
+  <g id="v17">
+    <rect x="58.0" y="1089.0" width="524" height="88" rx="12" fill="#EAF8F3" stroke="#116D63" stroke-width="2" />
+    <text x="320" y="1127.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">更新个人学习轨迹和讲义</text>
+    <text x="320" y="1153.4" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">提问次数与自评不计入客观错答数</text>
+  </g>
+  <g id="v18">
+    <rect x="726.0" y="375.0" width="508" height="90" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="980" y="414.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">仅取有效的共享客观题</text>
+    <text x="980" y="440.4" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">提交时已参与且当前仍有统计授权</text>
+  </g>
+  <g id="v19">
+    <rect x="726.0" y="522.0" width="508" height="90" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="980" y="561.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">分开统计演示与实际参与者</text>
+    <text x="980" y="587.4000000000001" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">按版本、题号、学生归集首次作答</text>
+  </g>
+  <g id="v20">
+    <polygon points="980,671.0 1008.0,696 980,721.0 952.0,696" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+  </g>
+  <g id="v21">
+    <rect x="726.0" y="775.0" width="508" height="94" rx="12" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+    <text x="980" y="816.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">对首次答错者按最近重练结果分组</text>
+    <text x="980" y="842.4000000000001" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">尚未重练、重练答对、仍然答错</text>
+  </g>
+  <g id="v22">
+    <rect x="726.0" y="933.0" width="508" height="90" rx="12" fill="#FFFFFF" stroke="#455E77" stroke-width="2" />
+    <text x="980" y="972.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">每条路径独立计算不同学生人数</text>
+    <text x="980" y="998.4000000000001" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">少于 5 人的路径不显示</text>
+  </g>
+  <g id="v23">
+    <rect x="726.0" y="1089.0" width="508" height="88" rx="12" fill="#EAF8F3" stroke="#116D63" stroke-width="2" />
+    <text x="980" y="1127.0" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">向获授权教师显示题面、解析及汇总人数</text>
+    <text x="980" y="1153.4" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">不提供个人回答、身份或学习轨迹</text>
+  </g>
+  <polyline points="320.0,305.0 320.0,375.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="980.0,305.0 980.0,375.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <g id="v26">
+    <polygon points="320,1039.0 341.0,1055 320,1071.0 299.0,1055" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+  </g>
+  <polyline points="320.0,465.0 320.0,522.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="320.0,612.0 320.0,671.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="320.0,721.0 320.0,775.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="320.0,869.0 320.0,933.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="320.0,1023.0 320.0,1039.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="320.0,1071.0 320.0,1089.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="980.0,465.0 980.0,522.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="980.0,612.0 980.0,671.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="980.0,721.0 980.0,775.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="980.0,869.0 980.0,933.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="980.0,1023.0 980.0,1089.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="292.0,696.0 27,696 27,1055 299.0,1055.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <g id="v39">
+    <rect x="65.0" y="681.5" width="182" height="27" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+    <text x="156" y="701.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#455E77">无待巩固题目</text>
+  </g>
+  <g id="v40">
+    <text x="436" y="743.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#225B99">仍需巩固</text>
+  </g>
+  <g id="v41">
+    <text x="837" y="743.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#225B99">首次答错至少 5 人</text>
+  </g>
+  <g id="v42">
+    <rect x="836.0" y="1225.0" width="388" height="54" rx="12" fill="#FFF5E7" stroke="#99551B" stroke-width="2" />
+    <text x="1030" y="1259.2" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="normal" fill="#193552">隐藏该题及全部路径</text>
+  </g>
+  <polyline points="1008.0,696.0 1264,696 1264,1252 1224.0,1252.0" fill="none" stroke="#99551B" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr3)" />
+  <g id="v44">
+    <rect x="1056.0" y="682.5" width="134" height="27" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+    <text x="1123" y="702.12" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="normal" fill="#99551B">少于 5 人</text>
+  </g>
+  <g id="v45">
+    <rect x="310.0" y="1328.0" width="680" height="8" rx="0" fill="#193552" stroke="#193552" stroke-width="2" />
+  </g>
+  <polyline points="320.0,1177.0 320.0,1332.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <g id="v47">
+    <polygon points="720,1227.0 748.0,1252 720,1277.0 692.0,1252" fill="#F0F6FE" stroke="#225B99" stroke-width="2" />
+  </g>
+  <polyline points="980.0,1177.0 980,1199 720,1199 720.0,1227.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="836.0,1252.0 748.0,1252.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <polyline points="720.0,1277.0 720.0,1332.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <g id="v51">
+    <ellipse cx="650" cy="1385" rx="18.0" ry="18.0" fill="#FFFFFF" stroke="#193552" stroke-width="2" />
+  </g>
+  <g id="v52">
+    <ellipse cx="650" cy="1385" rx="11.0" ry="11.0" fill="#193552" stroke="#193552" stroke-width="2" />
+  </g>
+  <polyline points="650.0,1336.0 650.0,1367.0" fill="none" stroke="#455E77" stroke-width="2" stroke-linejoin="round" marker-end="url(#arr0)" />
+  <g id="v54">
+    <text x="650" y="1447.48" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="18" font-weight="normal" fill="#455E77">退出统计后清除该课程的历史共享标志，保留本人作答。再次加入仅统计之后的有效作答。</text>
+  </g>
+</svg>

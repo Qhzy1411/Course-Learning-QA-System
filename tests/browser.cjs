@@ -98,6 +98,30 @@ const assert = require("node:assert/strict");
     if (process.env.ATLAS_SHOWCASE === "1") {
       await p.waitForSelector(".home-review");
       await shot("demo-home");
+      const terms = [
+        [5, ["se", "cv", "fa", "cc"]],
+        [4, ["os", "nt", "al", "ml", "as"]],
+        [3, ["ds", "db", "cp"]],
+      ];
+      for (const [term, courses] of terms) {
+        await p.selectOption("#term", String(term));
+        for (const course of courses) {
+          await click(`.nav [data-id="${course}"]`);
+          await p.waitForSelector(`.nav .active[data-id="${course}"]`);
+          await btn("知识图谱");
+          const selector = course === "se" ? ".se-ch" : ".kg-node";
+          await p.waitForSelector(selector);
+          const nodes = p.locator(selector);
+          assert.equal(await nodes.count(), course === "se" ? 8 : 10, course);
+          const names = await nodes.evaluateAll((list) =>
+            list.map((el) => el.getAttribute("aria-label") || el.textContent.trim()),
+          );
+          assert(names.every(Boolean) && new Set(names).size === names.length, course);
+        }
+      }
+      console.log("12 course graph homepages passed");
+      await p.selectOption("#term", "5");
+      await click(".nav [data-id=cc]");
       await btn("知识图谱");
       await p.waitForSelector(".kg-node");
       assert.equal(await p.locator(".kg-node").count(), 10);
@@ -150,8 +174,18 @@ const assert = require("node:assert/strict");
       await btn("历史问答");
       await p.waitForSelector("button.title[data-do=task]");
       assert.equal(await p.locator("button.title[data-do=task]").count(), 4);
+      // Replay one pending response, then poll the real saved task.
+      await p.route("**/api/qa/task/*", async (route) => {
+        const response = await route.fetch();
+        const data = await response.json();
+        await route.fulfill({ response, json: { ...data, state: "queued", answer: "" } });
+      }, { times: 1 });
       await click("button.title[data-do=task]");
+      await p.getByText(/回答已排队/).waitFor();
+      await p.fill("#ask textarea", "下一个问题的草稿");
+      assert.equal(await p.locator("#response [data-do=retry]").count(), 0);
       await p.waitForSelector("#quiz");
+      assert.equal(await p.inputValue("#ask textarea"), "下一个问题的草稿");
       await btn("期末讲义");
       await p.waitForSelector("#chapters");
       await p.getByText("已提问 2 次", { exact: true }).first().waitFor();
