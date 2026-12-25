@@ -98,6 +98,30 @@ const assert = require("node:assert/strict");
     if (process.env.ATLAS_SHOWCASE === "1") {
       await p.waitForSelector(".home-review");
       await shot("demo-home");
+      const terms = [
+        [5, ["se", "cv", "fa", "cc"]],
+        [4, ["os", "nt", "al", "ml", "as"]],
+        [3, ["ds", "db", "cp"]],
+      ];
+      for (const [term, courses] of terms) {
+        await p.selectOption("#term", String(term));
+        for (const course of courses) {
+          await click(`.nav [data-id="${course}"]`);
+          await p.waitForSelector(`.nav .active[data-id="${course}"]`);
+          await btn("知识图谱");
+          const selector = course === "se" ? ".se-ch" : ".kg-node";
+          await p.waitForSelector(selector);
+          const nodes = p.locator(selector);
+          assert.equal(await nodes.count(), course === "se" ? 8 : 10, course);
+          const names = await nodes.evaluateAll((list) =>
+            list.map((el) => el.getAttribute("aria-label") || el.textContent.trim()),
+          );
+          assert(names.every(Boolean) && new Set(names).size === names.length, course);
+        }
+      }
+      console.log("12 course graph homepages passed");
+      await p.selectOption("#term", "5");
+      await click(".nav [data-id=cc]");
       await btn("知识图谱");
       await p.waitForSelector(".kg-node");
       assert.equal(await p.locator(".kg-node").count(), 10);

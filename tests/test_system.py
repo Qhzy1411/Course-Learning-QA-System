@@ -590,3 +590,41 @@ def test_private_note_without_any_question(system):
     a("catalog/focus/" + doc, status=403)
     s("catalog/change/" + doc, dict(action="withdraw"))
     assert text not in str(s("study/guide/cc"))
+
+
+@pytest.mark.parametrize(
+    "length,status",
+    [(0, 400), (1, 200), (2, 200), (999, 200), (1000, 200), (1001, 400)],
+)
+def test_question_length_boundary(system, length, status):
+    student, _, _, _ = system
+    result = student("qa/ask", query(("队列" * 501)[:length], mode="search"), status)
+    if status == 200:
+        assert result["state"] == ("missing" if length == 1 else "found")
+
+
+@pytest.mark.parametrize("field,value", [("q", "   "), ("q", 42), ("mode", "other")])
+def test_invalid_question_class(system, field, value):
+    student, _, _, _ = system
+    student("qa/ask", {**query(mode="search"), field: value}, 400)
+
+
+def test_first_retry_is_immutable(system):
+    s, peer, _, _ = system
+    task = s("qa/ask", query("队列"))
+    path = "study/quiz/" + task["id"]
+    try:
+        for idx, answer in enumerate(["C", "C", "A"]):
+            payload = dict(key=f"first-retry-{idx}", answers=[answer, "", "", "", ""])
+            s(path, payload)
+            s(path, payload)
+        report = s("study/insights/ds")
+        item = next(x for x in report["mistakes"] if x.get("task") == task["id"])
+        assert (item["tries"], item["misses"], item["state"]) == (3, 2, "已订正")
+        assert item["next_outcome"] == "需巩固"
+        topic = next(r for r in report["topics"] if r["name"] == "队列")
+        assert topic["retried"] == 1 and topic["next_correct"] == 0
+        assert task["id"] not in str(peer("study/insights/ds"))
+    finally:
+        s("qa/delete/" + task["id"], {})
+    assert task["id"] not in str(s("study/insights/ds"))
