@@ -174,8 +174,18 @@ const assert = require("node:assert/strict");
       await btn("历史问答");
       await p.waitForSelector("button.title[data-do=task]");
       assert.equal(await p.locator("button.title[data-do=task]").count(), 4);
+      // Replay one pending response, then poll the real saved task.
+      await p.route("**/api/qa/task/*", async (route) => {
+        const response = await route.fetch();
+        const data = await response.json();
+        await route.fulfill({ response, json: { ...data, state: "queued", answer: "" } });
+      }, { times: 1 });
       await click("button.title[data-do=task]");
+      await p.getByText(/回答已排队/).waitFor();
+      await p.fill("#ask textarea", "下一个问题的草稿");
+      assert.equal(await p.locator("#response [data-do=retry]").count(), 0);
       await p.waitForSelector("#quiz");
+      assert.equal(await p.inputValue("#ask textarea"), "下一个问题的草稿");
       await btn("期末讲义");
       await p.waitForSelector("#chapters");
       await p.getByText("已提问 2 次", { exact: true }).first().waitFor();
