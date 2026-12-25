@@ -1,6 +1,6 @@
 # 知行 · 面向课程学习的智能问答与知识检索系统
 
-系统 v2.4 ｜ 部署说明 v2.6 ｜ Windows · Python 3.12 x64
+系统 v2.4 ｜ 部署说明 v2.7 ｜ Windows · Python 3.12 x64
 
 学生可以跨学期查找原文、核对回答的引用、完成自测并整理个人复习讲义。课程管理员负责资料预览、发布、停用、撤回和引用反馈。网关、课程资料与检索、问答、学习记录、模型推理分别运行，四个有状态服务各自管理 SQLite 数据库。
 
@@ -91,7 +91,37 @@
 
 ## 学习分析与知识图谱
 
-[学习回顾示例](docs/screenshots/public-insights.png) · [手机端知识图谱](docs/screenshots/public-testing-mobile.png)
+### 课程知识图谱
+
+| 软件工程 · 章节总览 | 云计算 · 概念关系 |
+|:---:|:---:|
+| [![软件工程八章知识图谱](docs/screenshots/graph-software-engineering.png)](docs/screenshots/graph-software-engineering.png) | [![云计算的服务、支撑技术与部署方式](docs/screenshots/graph-cloud-computing.png)](docs/screenshots/graph-cloud-computing.png) |
+
+选择课程名称，查看进入该课程「知识图谱」时的桌面全图。
+
+| 学期 | 课程 |
+|---|---|
+| 大三上 | [软件工程](docs/screenshots/graph-software-engineering.png) · [云计算](docs/screenshots/graph-cloud-computing.png) · [图像处理与机器视觉](docs/screenshots/graph-computer-vision.png) · [形式语言与自动机](docs/screenshots/graph-automata.png) |
+| 大二下 | [操作系统](docs/screenshots/graph-operating-systems.png) · [计算机网络](docs/screenshots/graph-networks.png) · [算法设计与分析](docs/screenshots/graph-algorithms.png) · [机器学习](docs/screenshots/graph-machine-learning.png) · [汇编语言](docs/screenshots/graph-assembly.png) |
+| 大二上 | [数据结构与算法](docs/screenshots/graph-data-structures.png) · [数据库](docs/screenshots/graph-databases.png) · [计算机组成原理](docs/screenshots/graph-computer-organization.png) |
+
+### 从提问到复习
+
+“容器编排和操作系统的资源调度有什么联系？”学生在云计算课上提问，系统同时引用大三上的云计算和大二下的操作系统资料。展开「解题说明与依据」，可以分别核对调度器如何为容器组选择节点、操作系统如何为就绪进程分配处理器时间。
+
+[![云计算与操作系统的跨课问答及两处原文依据](docs/screenshots/cross-course-answer.png)](docs/screenshots/cross-course-answer.png)
+
+| 界面 | 可以核对的内容 |
+|---|---|
+| [资料分歧](docs/screenshots/conflicting-sources.png) | 任务书要求通过教学平台提交，通知要求通过邮件提交。系统并列显示两段原文，提示学生向教师核实。 |
+| [随堂自测](docs/screenshots/follow-up-quiz.png) | 围绕同一次提问，依次核对出处、补全关键条件、辨析适用范围、解释结论，再尝试迁移到另一门课。 |
+| [个人期末讲义](docs/screenshots/revision-guide.png) | 同一个单元测试问题提问两次，讲义合并为一条并显示次数。错题可直接重做，已订正的题目保留记录。 |
+| [个人学习回顾与错题巩固](docs/screenshots/learning-review.png) | 按知识点查看提问和练习情况。针对反复答错的题目，学生可以查看 AI 复习提示、迁移练习和原题解析。 |
+| [教师端班级易错点](docs/screenshots/class-mistakes.png) | 教师查看首次答错人数，并区分重练正确、仍需巩固和尚未重练的学生人数，选择讲评重点。 |
+
+截图使用桌面端公开示例、模拟学习记录和自编演示材料。组内课件须使用课程密钥解锁。
+
+### 讲义与学习记录
 
 期末讲义按资料章节合并个人学习内容和教师划定的重点。学生打开讲义时，本机 BGE 按有效问答、错题和本人笔记匹配相关讲解。同一条讲解可标注多种来源。没有相关学习记录或教师标注时，系统保留空白讲义。
 
