@@ -1,6 +1,6 @@
 # 知行 · 面向课程学习的智能问答与知识检索系统
 
-系统 v2.4 ｜ 部署说明 v2.5 ｜ Windows · Python 3.12 x64
+系统 v2.4 ｜ 部署说明 v2.6 ｜ Windows · Python 3.12 x64
 
 学生可以跨学期查找原文、核对回答的引用、完成自测并整理个人复习讲义。课程管理员负责资料预览、发布、停用、撤回和引用反馈。网关、课程资料与检索、问答、学习记录、模型推理分别运行，四个有状态服务各自管理 SQLite 数据库。
 
@@ -10,7 +10,7 @@
 
 ### 1. 下载项目并安装
 
-1. [下载本版完整 ZIP（PR #8）](https://github.com/Qhzy1411/Course-Learning-QA-System/archive/refs/pull/8/head.zip)，右键选择“全部解压”。打开解压后同时包含 `setup.cmd`、`启动知行.cmd` 和 `imports` 文件夹的目录。请保留整个目录，勿在压缩包内直接运行脚本。
+1. [下载 main 分支完整 ZIP](https://github.com/Qhzy1411/Course-Learning-QA-System/archive/refs/heads/main.zip)，右键选择“全部解压”。打开解压后同时包含 `setup.cmd`、`启动知行.cmd` 和 `imports` 文件夹的目录。请保留整个目录，勿在压缩包内直接运行脚本。
 2. 安装 [Python 3.12 Windows 64 位版](https://www.python.org/downloads/release/python-31210/)，选择 **Windows installer (64-bit)**，安装时勾选 **Add python.exe to PATH**。已安装 Python 3.12 的电脑可跳过这一步。
 3. 联网双击 [setup.cmd](setup.cmd)。脚本会安装依赖，下载并校验约 1.31 GB 的 Qwen 和 BGE 模型。看到 `Ready.` 后按任意键关闭安装窗口。完成安装后可离线演示。
 
@@ -75,18 +75,6 @@
 两名学生共享已发布的课程资料，个人文件、笔记、问答、复习讲义和自测记录按账号隔离。预置学习记录使用模拟数据。问答通过本机推理服务的 `POST /generate` 接口调用 Qwen，模型不可用时仍可查原文。
 
 **课程密钥请单独私下传递。** 解锁后的 SQLite 数据库、备份和容器卷中包含可读正文。请限制本机目录访问权限，不要公开密钥、`.env`、数据库、日志或含组内资料的截图。密钥持有者可以复制资料，已分发的副本无法远程收回。
-
-### 从旧版升级
-
-拉取分支后重新运行 `setup.cmd`，沿用原组内密钥启动。系统按清单补充课程资料，保留既有数据库里的课程、个人记录和资料状态。旧库可能仍含本次移出演示清单的课程。
-
-若需展示与新安装一致的 12 门课程，可在项目目录打开新 PowerShell 窗口，执行以下命令，输入原密钥。数据保存在独立目录中，关闭该窗口后按原方式启动即可回到旧库。
-
-```powershell
-$env:ATLAS_DATA = Join-Path $PWD 'data/demo-v24'
-$env:ATLAS_SHOWCASE = '1'
-.\.venv\Scripts\python.exe start.py --open
-```
 
 ## 演示流程
 
