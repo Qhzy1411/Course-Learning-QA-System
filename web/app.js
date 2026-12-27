@@ -167,7 +167,7 @@ function login(account = "student") {
  <small>${account === "admin" ? "发布课程资料，处理引用反馈。" : "两位学生共享课程资料，各自保存笔记、问答和复习讲义。"}</small>
  <label>账号<input required name="user" autocomplete="username" value="${account}"></label>
  <label>密码<input required name="password" type="password" autocomplete="${demoLogin ? "off" : "current-password"}" value="${demoLogin ? "123456" : ""}" placeholder="输入此账号的本机密码"></label>
- ${protectedMode ? '<label>组内课程密钥<input required name="course_key" type="password" autocomplete="off" placeholder="输入启动时使用的课程密钥"></label>' : "<small>公开示例模式 · 组内资料已锁定</small>"}
+ ${protectedMode ? (demoLogin ? "" : '<label>组内课程密钥<input required name="course_key" type="password" autocomplete="off" placeholder="输入启动时使用的课程密钥"></label>') : "<small>公开示例模式 · 组内资料已锁定</small>"}
  <button class="primary">进入${account === "admin" ? "管理" : "学习"}空间 ${icon("arrow")}</button></form></div>`;
 }
 async function refresh() {

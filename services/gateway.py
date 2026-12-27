@@ -27,10 +27,14 @@ app = service("gateway")
 key = os.environ.pop("ATLAS_COURSE_KEY", "").strip().lower()
 login_digest = digest(key) if key else os.environ.get("ATLAS_LOGIN_DIGEST", "")
 del key
-demo_login = os.getenv("ATLAS_DEMO_LOGIN") == "1"
+demo_mode = os.getenv("ATLAS_DEMO_LOGIN")
+demo_login = demo_mode in ("team", "public")
 if demo_login and os.getenv("ATLAS_BIND", "127.0.0.1") != "127.0.0.1":
     raise RuntimeError("演示登录仅允许绑定 127.0.0.1")
-app.config["DETAILS"] = {"protected": bool(login_digest), "demoLogin": demo_login}
+app.config["DETAILS"] = {
+    "protected": bool(login_digest) or demo_mode == "team",
+    "demoLogin": demo_login,
+}
 schema(
     "gateway",
     """

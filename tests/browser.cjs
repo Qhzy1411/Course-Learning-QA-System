@@ -84,6 +84,7 @@ const assert = require("node:assert/strict");
     );
     const health = await p.request.get(new URL("/health", p.url()).href);
     const loginMode = await health.json();
+    const needsKey = loginMode.protected && !loginMode.demoLogin;
     const preparePassword = async () => {
       if (loginMode.demoLogin) {
         assert.equal(await p.inputValue("#login [name=password]"), "123456");
@@ -106,12 +107,12 @@ const assert = require("node:assert/strict");
       await btn(name);
       assert.equal(await p.inputValue("#login [name=user]"), account);
       assert.equal(await p.inputValue("#login [name=password]"), expectedPassword);
-      if (loginMode.protected)
-        assert.equal(await p.inputValue("#login [name=course_key]"), "");
+      assert.equal(await p.locator("#login [name=course_key]").count(), needsKey ? 1 : 0);
+      if (needsKey) assert.equal(await p.inputValue("#login [name=course_key]"), "");
     }
     await shot("login");
     await preparePassword();
-    if (process.argv[3] === "full")
+    if (needsKey)
       await p.fill("#login [name=course_key]", process.env.ATLAS_COURSE_KEY);
     await click("#login .primary");
     await p.waitForSelector("#ask");
@@ -251,7 +252,7 @@ const assert = require("node:assert/strict");
       await btn("管理员");
       if (process.argv[3]) {
         await preparePassword();
-        if (process.argv[3] === "full")
+        if (needsKey)
           await p.fill(
             "#login [name=course_key]",
             process.env.ATLAS_COURSE_KEY,
@@ -767,7 +768,7 @@ const assert = require("node:assert/strict");
     await btn("退出");
     await btn("学生 B");
     await preparePassword();
-    if (process.argv[3] === "full")
+    if (needsKey)
       await p.fill("#login [name=course_key]", process.env.ATLAS_COURSE_KEY);
     await click("#login .primary");
     await btn("课程资料");
@@ -781,7 +782,7 @@ const assert = require("node:assert/strict");
     await btn("退出");
     await btn("管理员");
     await preparePassword();
-    if (process.argv[3] === "full")
+    if (needsKey)
       await p.fill("#login [name=course_key]", process.env.ATLAS_COURSE_KEY);
     await click("#login .primary");
     await btn("引用反馈");
