@@ -11,8 +11,8 @@
 ### 1. 下载项目并安装
 
 1. [下载 main 分支完整 ZIP](https://github.com/Qhzy1411/Course-Learning-QA-System/archive/refs/heads/main.zip)，右键选择“全部解压”。打开解压后同时包含 `setup.cmd`、`启动知行.cmd` 和 `imports` 文件夹的目录。请保留整个目录，勿在压缩包内直接运行脚本。
-2. 安装 [Python 3.12 Windows 64 位版](https://www.python.org/downloads/release/python-31210/)，选择 **Windows installer (64-bit)**，安装时勾选 **Add python.exe to PATH**。已安装 Python 3.12 的电脑可跳过这一步。
-3. 联网双击 [setup.cmd](setup.cmd)。脚本会安装依赖，下载并校验约 1.31 GB 的 Qwen 和 BGE 模型。看到 `Ready.` 后按任意键关闭安装窗口。完成安装后可离线演示。
+2. 安装 [Python 3.12 Windows 64 位版](https://www.python.org/downloads/release/python-31210/)，选择 **Windows installer (64-bit)**，安装时勾选 **Add python.exe to PATH**。已安装标准 Windows 版 Python 3.12 x64 的电脑可跳过这一步。MSYS2/MinGW 的 Python 不适用于此安装脚本，仅查看 `python --version` 无法区分。
+3. 联网双击 [setup.cmd](setup.cmd)。脚本会先检查解释器和虚拟环境，优先使用 `py -3.12`，不可用时在 PATH 中查找符合要求的 Python；通过后安装依赖，下载并校验约 1.31 GB 的 Qwen 和 BGE 模型。看到 `Ready.` 后按任意键关闭安装窗口。完成安装后可离线演示。
 
 ### 2. 输入密钥，自动加载课程资料
 
@@ -61,7 +61,9 @@
 | 登录页显示“公开示例模式 · 组内资料已锁定” | 回到启动窗口按 `Ctrl+C`，重新启动并输入密钥。公开库和组内库相互独立，刷新网页无法切换。 |
 | 提示“课程密钥错误”或“课程文件校验失败” | 先核对密钥是否完整。若提示分卷损坏或缺失，重新下载本版 ZIP，完整解压到新目录，保留旧目录中的个人数据。 |
 | 提示“账号或密码有误” | 核对所选身份和当前项目目录下的 `.env`。密码只复制等号右侧的内容，`ATLAS_SECRET` 供服务间通信使用。 |
-| 安装时出现 `Setup failed.` | 查看窗口上方的报错。确认已安装 Python 3.12 x64，可在命令提示符运行 `py -3.12 --version` 或 `python --version` 核对版本。若下载中断，恢复网络后重新运行 `setup.cmd`。 |
+| 安装提示 `No compatible Python found.` | 安装标准 Windows 版 Python 3.12 x64，重新打开终端，运行 `py -3.12 --version` 核对。脚本会排除 MSYS2/MinGW、其他版本及非 x64 的解释器。 |
+| 安装提示 `The existing .venv is incomplete or incompatible` | 关闭使用该环境的程序，将项目中的 `.venv` 文件夹重命名为未使用的备份名称（如 `.venv-backup`），确认已安装上述标准 Python 后重新运行 `setup.cmd`。旧环境会保留；新环境验证成功后才安装依赖。备份环境不要提交到仓库。 |
+| 安装时出现其他 `Setup failed.` | 查看上方报错及阶段编号：`[1/3]` 检查或创建环境，`[2/3]` 安装依赖，`[3/3]` 下载并校验模型。若下载中断，恢复网络后重新运行 `setup.cmd`。 |
 
 ## 演示数据与隐私
 
@@ -148,7 +150,7 @@
 只需检索、阅读和管理功能时，可跳过模型下载，在 PowerShell 中执行以下命令。首次安装模型时可再次运行 `setup.cmd`。
 
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
 .\.venv\Scripts\python.exe start.py --open
 ```
@@ -184,6 +186,7 @@ $env:ATLAS_DATA = (Resolve-Path local/restored-01).Path
 
 | 项目阶段 | 参与成员 | 主要分工 |
 |---|---|---|
+| 项目统筹与协作规范 | 金施成 | 负责 GitHub 项目的总体统筹，确立分支协作、提交与 PR 等项目规范。 |
 | 需求分析1.0 | 何沐 | 梳理问答场景与业务规则，编写需求规格说明书。 |
 | 原型设计1.0 | 金施成 | 设计资料版本状态模型与原型，核对评测题及依据。 |
 | 原型走查 | 俞烨涛 | 检查原文与回答的区分是否清晰，核对引用和反馈。核对回答的适用条件、资料冲突提示及版本一致性。 |
