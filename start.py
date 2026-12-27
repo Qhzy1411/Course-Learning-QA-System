@@ -13,12 +13,14 @@ from contextlib import contextmanager
 import requests
 
 from services.common import BASE, NAMES, ROOT, digest
-from tools.init_env import credentials
+from tools.init_env import PASSWORD_KEYS, credentials
 from services.llama_runtime import Server, model_path
 
 
 @contextmanager
-def cluster():
+def cluster(*, demo=False):
+    if demo and os.getenv("ATLAS_BIND", "127.0.0.1") != "127.0.0.1":
+        raise RuntimeError("演示登录仅限 127.0.0.1，请使用本机地址或移除 --demo。")
     os.chdir(ROOT)
     os.environ["NO_PROXY"] = "127.0.0.1,localhost"
     env = dict(
@@ -35,9 +37,12 @@ def cluster():
     env["ATLAS_DATA"] = str(
         Path(env.get("ATLAS_DATA", ROOT / "data")) / ("team" if key else "public")
     )
-    passwords = credentials()
+    env.pop("ATLAS_DEMO_LOGIN", None)
+    passwords = {} if demo else credentials()
+    if demo:
+        print("本机演示登录已启用，三个演示账号的密码均为 123456。", flush=True)
     print("正在解锁组内资料，请稍候…" if key else "公开示例模式", flush=True)
-    for name in passwords:
+    for name in PASSWORD_KEYS:
         env.pop(name, None)
     subprocess.run([sys.executable, "-m", "tools.seed"], check=True, env=env)
     env.pop("ATLAS_COURSE_KEY")
@@ -67,6 +72,8 @@ def cluster():
                 worker_env.update(connection)
             if name == "gateway":
                 worker_env.update(passwords)
+                if demo:
+                    worker_env["ATLAS_DEMO_LOGIN"] = "1"
             children.append(
                 subprocess.Popen(
                     [executable, "-m", "services." + name],
@@ -122,7 +129,7 @@ if __name__ == "__main__":
             os.environ["ATLAS_COURSE_KEY"] = getpass.getpass(
                 "组内课程密钥（粘贴后回车，直接回车使用公开示例）："
             ).strip()
-        with cluster() as (url, children):
+        with cluster(demo="--demo" in sys.argv[1:]) as (url, children):
             if "--open" in sys.argv:
                 webbrowser.open(url)
             degraded = False

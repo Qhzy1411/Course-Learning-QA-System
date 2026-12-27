@@ -27,7 +27,10 @@ app = service("gateway")
 key = os.environ.pop("ATLAS_COURSE_KEY", "").strip().lower()
 login_digest = digest(key) if key else os.environ.get("ATLAS_LOGIN_DIGEST", "")
 del key
-app.config["DETAILS"] = {"protected": bool(login_digest)}
+demo_login = os.getenv("ATLAS_DEMO_LOGIN") == "1"
+if demo_login and os.getenv("ATLAS_BIND", "127.0.0.1") != "127.0.0.1":
+    raise RuntimeError("演示登录仅允许绑定 127.0.0.1")
+app.config["DETAILS"] = {"protected": bool(login_digest), "demoLogin": demo_login}
 schema(
     "gateway",
     """
@@ -39,9 +42,12 @@ CREATE TABLE IF NOT EXISTS audit(time INT,trace TEXT,actor TEXT,operation TEXT,r
 with db("gateway", True) as c:
     c.execute("DELETE FROM sessions")
     for user in ["student", "peer", "admin"]:
-        password = os.environ.get("ATLAS_" + user.upper() + "_PASSWORD", "")
-        if not 12 <= len(password) <= 128 or password != password.strip():
-            raise RuntimeError(f"请为 {user} 配置 12 至 128 位的本地密码")
+        if demo_login:
+            password = "123456"
+        else:
+            password = os.environ.get("ATLAS_" + user.upper() + "_PASSWORD", "")
+            if not 12 <= len(password) <= 128 or password != password.strip():
+                raise RuntimeError(f"请为 {user} 配置 12 至 128 位的本地密码")
         previous = c.execute(
             "SELECT password FROM users WHERE id=?", (user,)
         ).fetchone()

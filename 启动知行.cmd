@@ -5,5 +5,5 @@ if not exist ".venv\Scripts\python.exe" (
  pause
  exit /b 1
 )
-".venv\Scripts\python.exe" start.py --open
+".venv\Scripts\python.exe" start.py --demo --open
 if errorlevel 1 pause
