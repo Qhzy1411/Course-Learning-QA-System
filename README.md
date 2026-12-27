@@ -1,6 +1,6 @@
 # 知行 · 面向课程学习的智能问答与知识检索系统
 
-系统 v2.5 ｜ 部署说明 v2.10 ｜ Windows · Python 3.12 x64
+系统 v2.5 ｜ 部署说明 v2.11 ｜ Windows · Python 3.12 / 3.13 x64
 
 学生可以跨学期查找原文、核对回答的引用、完成自测并整理个人复习讲义。课程管理员负责资料预览、发布、停用、撤回和引用反馈。网关、课程资料与检索、问答、学习记录、模型推理分别运行，四个有状态服务各自管理 SQLite 数据库。
 
@@ -11,8 +11,10 @@
 ### 1. 下载项目并安装
 
 1. [下载 main 分支完整 ZIP](https://github.com/Qhzy1411/Course-Learning-QA-System/archive/refs/heads/main.zip)，右键选择“全部解压”。打开解压后同时包含 `setup.cmd`、`启动知行.cmd` 和 `imports` 文件夹的目录。请保留整个目录，勿在压缩包内直接运行脚本。
-2. 安装 [Python 3.12 Windows 64 位版](https://www.python.org/downloads/release/python-31210/)，选择 **Windows installer (64-bit)**，安装时勾选 **Add python.exe to PATH**。已安装 Python 3.12 的电脑可跳过这一步。
-3. 联网双击 [setup.cmd](setup.cmd)。脚本会安装依赖，下载并校验约 1.31 GB 的 Qwen 和 BGE 模型。看到 `Ready.` 后按任意键关闭安装窗口。完成安装后可离线演示。
+2. 安装标准 Windows **Python 3.12 或 3.13 x64**，选择 **Windows installer (64-bit)**，安装时勾选 **Add python.exe to PATH**。已安装任一受支持版本的电脑可跳过这一步。MSYS2/MinGW 的 Python 不适用于此安装脚本，仅查看 `python --version` 无法区分。
+3. 联网双击 [setup.cmd](setup.cmd)。脚本会先检查解释器和虚拟环境，新建环境时依次尝试 `py -3.13`、`py -3.12`，不可用时在 PATH 中查找符合要求的 Python；通过后安装依赖，下载并校验约 1.31 GB 的 Qwen 和 BGE 模型，以及约 28 MB 的 llama.cpp 官方 CPU 运行包。最后实际加载模型，通过后显示 `Ready.`。完成安装后可离线演示。
+
+已有旧版环境时也可重新运行 `setup.cmd`。项目不再导入 `llama-cpp-python` 或 `local/qwen-runtime`；旧绑定即使仍在环境中也不会被使用。无需重新下载校验通过的模型。
 
 ### 2. 输入密钥，自动加载课程资料
 
@@ -52,7 +54,7 @@
 
 ### 5. 关闭与再次启动
 
-回到启动窗口按 `Ctrl+C` 停止服务。下次双击 `启动知行.cmd`，输入原课程密钥，用同一台电脑上的账号密码登录即可。已导入且没有更新时，显示“本次新增 0 份资料”是正常现象。
+回到启动窗口按 `Ctrl+C` 停止服务，启动器会一并关闭 llama.cpp CPU 推理进程。下次双击 `启动知行.cmd`，输入原课程密钥，用同一台电脑上的账号密码登录即可。已导入且没有更新时，显示“本次新增 0 份资料”是正常现象。
 
 ### 常见问题
 
@@ -61,7 +63,10 @@
 | 登录页显示“公开示例模式 · 组内资料已锁定” | 回到启动窗口按 `Ctrl+C`，重新启动并输入密钥。公开库和组内库相互独立，刷新网页无法切换。 |
 | 提示“课程密钥错误”或“课程文件校验失败” | 先核对密钥是否完整。若提示分卷损坏或缺失，重新下载本版 ZIP，完整解压到新目录，保留旧目录中的个人数据。 |
 | 提示“账号或密码有误” | 核对所选身份和当前项目目录下的 `.env`。密码只复制等号右侧的内容，`ATLAS_SECRET` 供服务间通信使用。 |
-| 安装时出现 `Setup failed.` | 查看窗口上方的报错。确认已安装 Python 3.12 x64，可在命令提示符运行 `py -3.12 --version` 或 `python --version` 核对版本。若下载中断，恢复网络后重新运行 `setup.cmd`。 |
+| 安装提示 `No compatible Python found.` | 安装标准 Windows 版 Python 3.12 或 3.13 x64，重新打开终端，运行 `py -3.12 --version` 或 `py -3.13 --version` 核对。脚本会排除 MSYS2/MinGW、未经验证的其他版本及非 x64 的解释器。 |
+| 安装提示 `The existing .venv is incomplete or incompatible` | 关闭使用该环境的程序，将项目中的 `.venv` 文件夹重命名为未使用的备份名称（如 `.venv-backup`），确认已安装上述标准 Python 后重新运行 `setup.cmd`。旧环境会保留；新环境验证成功后才安装依赖。备份环境不要提交到仓库。 |
+| 安装时出现其他 `Setup failed.` | 查看上方报错及阶段编号：`[1/4]` 检查或创建环境，`[2/4]` 安装依赖，`[3/4]` 下载并校验模型，`[4/4]` 安装 CPU 运行包并实际加载模型。若下载中断，恢复网络后重新运行 `setup.cmd`。 |
+| 提示 llama.cpp 启动失败或加载超时 | 检查提示中的 `local/llama-server-端口.log`，确认系统未拦截程序、模型完整且内存可用。运行 `python -m tools.get_llama_runtime --check` 单独检查。运行包在 `local/llama/b13729/win-cpu-x64`，校验失败时将该版本目录重命名后重试。 |
 
 ## 演示数据与隐私
 
@@ -119,6 +124,7 @@
 - 在「课程资料」完成有参考答案的共享作业。客观题选好后查看答案，文字题对照解析自评。打开「学习分析」核对各知识点的提问、练习和订正情况。在「期末讲义」展开错题可以重新作答，在「学习分析」查看本机 AI 建议。
 - 管理员打开「班级分析 → 演示班级」，查看 24 名模拟学生的易错题、重练结果和讲评要点。切到「实际参与」后，仅汇总学生主动加入后完成的共享客观题。至少 5 人首次答错同一题才展示该题，每条重练路径也须达到 5 人。运行 `python -m pytest tests/test_learning.py tests/test_learning_scenarios.py tests/test_showcase.py` 检验人数门槛和数据隔离。运行 `python -m tools.check_demo --showcase --browser` 在临时库检查演示流程。
 - `python -m tools.get_learning_models` 下载并校验 Qwen3.5-2B 与中文 BGE。资料服务首次启动在本机建立向量索引，索引生成期间仍可使用词项检索。设置 `ATLAS_NO_BGE=1` 可停用语义检索。安装模型后运行 `python -m tools.check_retrieval` 对比两种检索方式。
+- `python -m tools.get_llama_runtime --check` 安装并校验固定版本 `b13729` 的官方 Windows x64 CPU 运行包，并实际加载本机模型。运行包包含多种 CPU 后端，按机器选择可用实现。其他平台或自备同版本 CPU 运行包可用 `ATLAS_LLAMA_SERVER` 指定 `llama-server` 的绝对路径。设置 `ATLAS_NO_MODEL=1` 可跳过生成模型启动，保留检索等功能。
 
 ## 课堂并发验证
 
@@ -136,7 +142,7 @@
 | 运行入口 | [进程管理](start.py) · [部署配置](compose.yaml) · [浏览器界面](web/app.js) | 本机进程及可选容器部署 |
 | 源码 | [网关](services/gateway.py) · [资料](services/catalog.py) · [检索](services/library.py) · [问答](services/qa.py) · [学习](services/study.py) · [推理](services/model.py) | 每个业务进程通过 HTTP 调用其他服务，四个独立数据库 |
 
-本机以 Windows、Python 3.12、Flask、Waitress、SQLite FTS5、llama.cpp 运行。默认端口 8760—8764，均绑定回环地址。网关自动生成内部密钥，进程重启时更新。ATLAS_PORT 可整体平移端口，ATLAS_DATA 指定新数据目录。推理使用 [Qwen3.5-2B GGUF](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF) 的 Q4_K_M 权重，默认 6 个计算线程，ATLAS_THREADS 可调整。推理服务没有管理工具。检索、讲义和会话均在本机运行。
+本机以 Windows、Python 3.12 / 3.13、Flask、Waitress、SQLite FTS5、llama.cpp 运行。默认业务端口 8760—8764，均绑定回环地址。网关自动生成内部密钥，进程重启时更新。ATLAS_PORT 可整体平移业务端口，ATLAS_DATA 指定新数据目录。启动器另行管理一个 llama.cpp CPU 子进程，监听自动分配的 `127.0.0.1` 端口；只有模型适配服务持有其临时访问密钥，内置网页和工具均不启用。推理使用 [Qwen3.5-2B GGUF](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF) 的 Q4_K_M 权重，默认 6 个计算线程，ATLAS_THREADS 可调整。提示词、JSON 约束与引用处理在模型适配服务中保留。检索、推理、讲义和会话均在本机运行，运行期间无需云端模型 API。
 
 ## 公开资料来源
 
@@ -148,7 +154,7 @@
 只需检索、阅读和管理功能时，可跳过模型下载，在 PowerShell 中执行以下命令。首次安装模型时可再次运行 `setup.cmd`。
 
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
 .\.venv\Scripts\python.exe start.py --open
 ```
@@ -157,7 +163,7 @@ python -m venv .venv
 
 ### Docker Compose 组内模式
 
-准备 `local/qwen35.gguf` 和 `local/bge`，启动 Docker Desktop Linux 引擎，先停止占用 8760 端口的本机服务。在 PowerShell 7 中执行以下命令，启动后访问本机学习空间。Compose 只将网关映射到回环地址。组内密钥传入网关和资料容器，Docker 管理员有权读取环境设置。
+准备 `local/qwen35.gguf` 和 `local/bge`，启动 Docker Desktop Linux 引擎，先停止占用 8760 端口的本机服务。在 PowerShell 7 中执行以下命令，启动后访问本机学习空间。推理镜像从校验过的同版本源码构建 CPU 后端，禁用宿主机指令集专用优化并启用动态 CPU 后端选择；首次构建需要联网并耗时较长。llama.cpp 与模型适配服务处于同一容器，其端口不对外发布。Compose 只将网关映射到回环地址。组内密钥传入网关和资料容器，Docker 管理员有权读取环境设置。
 
 ```powershell
 .\.venv\Scripts\python.exe -m tools.init_env
@@ -184,6 +190,7 @@ $env:ATLAS_DATA = (Resolve-Path local/restored-01).Path
 
 | 项目阶段 | 参与成员 | 主要分工 |
 |---|---|---|
+| 项目统筹与协作规范 | 金施成 | 负责 GitHub 项目的总体统筹，确立分支协作、提交与 PR 等项目规范。 |
 | 需求分析1.0 | 何沐 | 梳理问答场景与业务规则，编写需求规格说明书。 |
 | 原型设计1.0 | 金施成 | 设计资料版本状态模型与原型，核对评测题及依据。 |
 | 原型走查 | 俞烨涛 | 检查原文与回答的区分是否清晰，核对引用和反馈。核对回答的适用条件、资料冲突提示及版本一致性。 |
