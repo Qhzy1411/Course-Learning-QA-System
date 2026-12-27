@@ -20,7 +20,9 @@ def supported_runtime(monkeypatch):
     monkeypatch.setattr(windows_python.sysconfig, "get_platform", lambda: "win-amd64")
 
 
-def test_supported_runtime(supported_runtime):
+@pytest.mark.parametrize("version", [(3, 12, 11), (3, 13, 5)])
+def test_supported_runtime(supported_runtime, monkeypatch, version):
+    monkeypatch.setattr(sys, "version_info", version)
     assert windows_python.problem() == ""
 
 
@@ -28,7 +30,7 @@ def test_supported_runtime(supported_runtime):
     "version, platform, implementation",
     [
         ((3, 12, 11), "mingw_x86_64_msvcrt_gnu", "cpython"),
-        ((3, 13, 0), "win-amd64", "cpython"),
+        ((3, 14, 0), "win-amd64", "cpython"),
         ((3, 11, 0), "win-amd64", "cpython"),
         ((3, 12, 0), "win32", "cpython"),
         ((3, 12, 0), "win-arm64", "cpython"),
@@ -39,7 +41,9 @@ def test_unsupported_runtime(monkeypatch, version, platform, implementation):
     monkeypatch.setattr(sys, "version_info", version)
     monkeypatch.setattr(sys.implementation, "name", implementation)
     monkeypatch.setattr(windows_python.sysconfig, "get_platform", lambda: platform)
-    assert "Requires standard Windows CPython 3.12 x64" in windows_python.problem()
+    assert (
+        "Requires standard Windows CPython 3.12 or 3.13 x64" in windows_python.problem()
+    )
 
 
 @pytest.mark.parametrize("location", ["base", "other", "project"])
@@ -107,7 +111,7 @@ def test_cmd_reports_preflight_failure(cmd_project, environment):
     result = run_setup(project)
     assert result.returncode == 1, result.stdout + result.stderr
     assert "Setup failed." in result.stdout
-    assert "[2/3]" not in result.stdout
+    assert "[2/4]" not in result.stdout
     assert "Ready." not in result.stdout
     if environment == "missing":
         assert "No compatible Python found." in result.stdout
@@ -127,14 +131,14 @@ def test_cmd_rejects_existing_venv_without_pip(cmd_project):
     result = run_setup(cmd_project)
     assert result.returncode == 1, result.stdout + result.stderr
     assert "The existing .venv is incomplete or incompatible" in result.stdout
-    assert "[2/3]" not in result.stdout
+    assert "[2/4]" not in result.stdout
 
 
 @pytest.mark.skipif(
     sysconfig.get_platform() != "win-amd64", reason="Native Windows venv"
 )
 @pytest.mark.parametrize(
-    "scenario", ["create", "reuse", "pip_failure", "model_failure"]
+    "scenario", ["create", "reuse", "pip_failure", "model_failure", "runtime_failure"]
 )
 def test_cmd_installation_stages(cmd_project, scenario):
     # Runtime compatibility is tested above. Stub that check and the two external
@@ -157,15 +161,25 @@ def test_cmd_installation_stages(cmd_project, scenario):
         f"sys.exit({1 if scenario == 'model_failure' else 0})\n",
         encoding="utf-8",
     )
+    (project / "tools" / "get_llama_runtime.py").write_text(
+        "import sys\nfrom pathlib import Path\nPath('runtime-called').write_text(' '.join(sys.argv[1:]))\n"
+        f"sys.exit({1 if scenario == 'runtime_failure' else 0})\n",
+        encoding="utf-8",
+    )
     if scenario != "create":
         venv.EnvBuilder(with_pip=False).create(project / ".venv")
     result = run_setup(project, python_dir=Path(sys._base_executable).parent)
     assert (project / ".venv" / "Scripts" / "python.exe").is_file()
     assert (project / "venv-checked").exists(), result.stdout + result.stderr
     assert (project / "pip-called").read_text() == (
-        "install -r requirements.txt -r requirements-model.txt -r requirements-dev.txt"
+        "install -r requirements.txt -r requirements-dev.txt"
     )
     assert (project / "models-called").exists() == (scenario != "pip_failure")
+    assert (project / "runtime-called").exists() == (
+        scenario not in ("pip_failure", "model_failure")
+    )
+    if (project / "runtime-called").exists():
+        assert (project / "runtime-called").read_text() == "--check"
     if scenario in ("create", "reuse"):
         assert result.returncode == 0, result.stdout + result.stderr
         assert "Ready." in result.stdout

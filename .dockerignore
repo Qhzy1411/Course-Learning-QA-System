@@ -10,7 +10,6 @@
 !tools/seed.py
 !tools/materials.py
 !requirements.txt
-!requirements-model.txt
 **/__pycache__/
 **/*.sqlite*
 **/*.pyc

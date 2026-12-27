@@ -11,11 +11,11 @@ def problem(require_venv=False):
     platform = sysconfig.get_platform()
     if (
         sys.implementation.name != "cpython"
-        or sys.version_info[:2] != (3, 12)
+        or sys.version_info[:2] not in ((3, 12), (3, 13))
         or platform != "win-amd64"
     ):
         return (
-            "Requires standard Windows CPython 3.12 x64; found "
+            "Requires standard Windows CPython 3.12 or 3.13 x64; found "
             f"{sys.version.split()[0]} ({platform}) at {sys.executable}."
         )
     if require_venv:

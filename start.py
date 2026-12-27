@@ -14,6 +14,7 @@ import requests
 
 from services.common import BASE, NAMES, ROOT, digest
 from tools.init_env import credentials
+from services.llama_runtime import Server, model_path
 
 
 @contextmanager
@@ -50,12 +51,26 @@ def cluster():
         executable = sys._base_executable
         env["__PYVENV_LAUNCHER__"] = sys.executable
     children = []
+    backend = None
     try:
+        path = model_path()
+        connection = {}
+        if path:
+            backend = Server(path)
+            backend.__enter__()
+            connection = backend.connection
         for name in [*NAMES[1:], NAMES[0]]:
+            worker_env = dict(env)
+            worker_env.pop("ATLAS_LLAMA_URL", None)
+            worker_env.pop("ATLAS_LLAMA_KEY", None)
+            if name == "model":
+                worker_env.update(connection)
+            if name == "gateway":
+                worker_env.update(passwords)
             children.append(
                 subprocess.Popen(
                     [executable, "-m", "services." + name],
-                    env={**env, **passwords} if name == "gateway" else env,
+                    env=worker_env,
                 )
             )
         for _ in range(120):
@@ -97,6 +112,8 @@ def cluster():
                 p.terminate()
         for p in children:
             p.wait()
+        if backend is not None:
+            backend.__exit__(None, None, None)
 
 
 if __name__ == "__main__":
