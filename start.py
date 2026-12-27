@@ -13,12 +13,15 @@ from contextlib import contextmanager
 import requests
 
 from services.common import BASE, NAMES, ROOT, digest
-from tools.init_env import credentials
+from tools import demo_key
+from tools.init_env import PASSWORD_KEYS, credentials
 from services.llama_runtime import Server, model_path
 
 
 @contextmanager
-def cluster():
+def cluster(*, demo=False, interactive=False):
+    if demo and os.getenv("ATLAS_BIND", "127.0.0.1") != "127.0.0.1":
+        raise RuntimeError("演示登录仅限 127.0.0.1，请使用本机地址或移除 --demo。")
     os.chdir(ROOT)
     os.environ["NO_PROXY"] = "127.0.0.1,localhost"
     env = dict(
@@ -31,18 +34,34 @@ def cluster():
         PYTHONUNBUFFERED="1",
     )
     key = env.get("ATLAS_COURSE_KEY", "").strip().lower()
+    save_key = False
+    if interactive and not key:
+        remember = demo and os.name == "nt"
+        if remember:
+            key = demo_key.load()
+        if not key and sys.stdin.isatty():
+            note = "，验证后为当前 Windows 用户加密保存" if remember else ""
+            key = getpass.getpass(
+                f"组内课程密钥（直接回车使用公开示例{note}）："
+            ).strip().lower()
+            save_key = bool(key) and remember
     env["ATLAS_COURSE_KEY"] = key
     env["ATLAS_DATA"] = str(
         Path(env.get("ATLAS_DATA", ROOT / "data")) / ("team" if key else "public")
     )
-    passwords = credentials()
+    env.pop("ATLAS_DEMO_LOGIN", None)
+    passwords = {} if demo else credentials()
+    if demo:
+        print("本机演示登录已启用，三个演示账号的密码均为 123456。", flush=True)
     print("正在解锁组内资料，请稍候…" if key else "公开示例模式", flush=True)
-    for name in passwords:
+    for name in PASSWORD_KEYS:
         env.pop(name, None)
     subprocess.run([sys.executable, "-m", "tools.seed"], check=True, env=env)
     env.pop("ATLAS_COURSE_KEY")
     env.pop("ATLAS_LOGIN_DIGEST", None)
-    if key:
+    if save_key:
+        demo_key.remember(key)
+    if key and not demo:
         passwords["ATLAS_LOGIN_DIGEST"] = digest(key)
     executable = sys.executable
     if os.name == "nt" and sys.prefix != sys.base_prefix:
@@ -67,6 +86,8 @@ def cluster():
                 worker_env.update(connection)
             if name == "gateway":
                 worker_env.update(passwords)
+                if demo:
+                    worker_env["ATLAS_DEMO_LOGIN"] = "team" if key else "public"
             children.append(
                 subprocess.Popen(
                     [executable, "-m", "services." + name],
@@ -118,11 +139,10 @@ def cluster():
 
 if __name__ == "__main__":
     try:
-        if sys.stdin.isatty() and not os.getenv("ATLAS_COURSE_KEY"):
-            os.environ["ATLAS_COURSE_KEY"] = getpass.getpass(
-                "组内课程密钥（粘贴后回车，直接回车使用公开示例）："
-            ).strip()
-        with cluster() as (url, children):
+        if "--forget-key" in sys.argv[1:]:
+            demo_key.forget()
+            sys.exit(0)
+        with cluster(demo="--demo" in sys.argv[1:], interactive=True) as (url, children):
             if "--open" in sys.argv:
                 webbrowser.open(url)
             degraded = False

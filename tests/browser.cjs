@@ -82,16 +82,37 @@ const assert = require("node:assert/strict");
       example.safe &&
         example.body.includes("关键概念 <img src=x> a**b**c 2**3**4"),
     );
+    const health = await p.request.get(new URL("/health", p.url()).href);
+    const loginMode = await health.json();
+    const needsKey = loginMode.protected && !loginMode.demoLogin;
+    const preparePassword = async () => {
+      if (loginMode.demoLogin) {
+        assert.equal(await p.inputValue("#login [name=password]"), "123456");
+        return;
+      }
+      const username = await p.inputValue("#login [name=user]");
+      await p.fill(
+        "#login [name=password]",
+        process.env["ATLAS_" + username.toUpperCase() + "_PASSWORD"],
+      );
+    };
+    const expectedPassword = loginMode.demoLogin ? "123456" : "";
+    assert.equal(await p.inputValue("#login [name=user]"), "student");
+    assert.equal(await p.inputValue("#login [name=password]"), expectedPassword);
+    for (const [name, account] of [
+      ["学生 B", "peer"],
+      ["管理员", "admin"],
+      ["学生 A", "student"],
+    ]) {
+      await btn(name);
+      assert.equal(await p.inputValue("#login [name=user]"), account);
+      assert.equal(await p.inputValue("#login [name=password]"), expectedPassword);
+      assert.equal(await p.locator("#login [name=course_key]").count(), needsKey ? 1 : 0);
+      if (needsKey) assert.equal(await p.inputValue("#login [name=course_key]"), "");
+    }
     await shot("login");
-    await p.fill(
-      "#login [name=password]",
-      process.env[
-        "ATLAS_" +
-          (await p.inputValue("#login [name=user]")).toUpperCase() +
-          "_PASSWORD"
-      ],
-    );
-    if (process.argv[3] === "full")
+    await preparePassword();
+    if (needsKey)
       await p.fill("#login [name=course_key]", process.env.ATLAS_COURSE_KEY);
     await click("#login .primary");
     await p.waitForSelector("#ask");
@@ -230,11 +251,8 @@ const assert = require("node:assert/strict");
       await btn("退出");
       await btn("管理员");
       if (process.argv[3]) {
-        await p.fill(
-          "#login [name=password]",
-          process.env.ATLAS_ADMIN_PASSWORD,
-        );
-        if (process.argv[3] === "full")
+        await preparePassword();
+        if (needsKey)
           await p.fill(
             "#login [name=course_key]",
             process.env.ATLAS_COURSE_KEY,
@@ -451,7 +469,7 @@ const assert = require("node:assert/strict");
       await p.waitForSelector("#login");
       assert.deepEqual(errors, []);
       await btn("管理员");
-      await p.fill("#login [name=password]", process.env.ATLAS_ADMIN_PASSWORD);
+      await preparePassword();
       await click("#login .primary");
       await checkManagement();
       assert.deepEqual(errors, []);
@@ -749,15 +767,8 @@ const assert = require("node:assert/strict");
     assert.equal(await p.locator(".nav button").count(), 5);
     await btn("退出");
     await btn("学生 B");
-    await p.fill(
-      "#login [name=password]",
-      process.env[
-        "ATLAS_" +
-          (await p.inputValue("#login [name=user]")).toUpperCase() +
-          "_PASSWORD"
-      ],
-    );
-    if (process.argv[3] === "full")
+    await preparePassword();
+    if (needsKey)
       await p.fill("#login [name=course_key]", process.env.ATLAS_COURSE_KEY);
     await click("#login .primary");
     await btn("课程资料");
@@ -770,15 +781,8 @@ const assert = require("node:assert/strict");
     await p.getByText(/0 条问答/).waitFor();
     await btn("退出");
     await btn("管理员");
-    await p.fill(
-      "#login [name=password]",
-      process.env[
-        "ATLAS_" +
-          (await p.inputValue("#login [name=user]")).toUpperCase() +
-          "_PASSWORD"
-      ],
-    );
-    if (process.argv[3] === "full")
+    await preparePassword();
+    if (needsKey)
       await p.fill("#login [name=course_key]", process.env.ATLAS_COURSE_KEY);
     await click("#login .primary");
     await btn("引用反馈");
